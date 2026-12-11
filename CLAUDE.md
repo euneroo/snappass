@@ -37,7 +37,7 @@
 snappass/
 ├─ CLAUDE.md                  ← 이 파일
 ├─ AGENTS.md                  ← Next.js 규칙(자동 관리) + 에이전트 목록과 총괄 규칙
-├─ agents/                    ← 역할별 지침: 기획, 디자인, 데이터, 개발, 검수, 발표 + 인계 기록
+├─ agents/                    ← 역할별 지침: 코파운더(총괄), 기획, 디자인, 데이터, 개발, 검수, 발표 + 학습 노트, 인계 기록
 ├─ README.md                  ← create-next-app 기본 문서
 ├─ app/                       ← Next.js 앱 (App Router)
 │  ├─ globals.css               디자인 규칙: 강조색(--brand), 상태 배지, 보정 작업면 색
