@@ -36,7 +36,8 @@
 ```
 snappass/
 ├─ CLAUDE.md                  ← 이 파일
-├─ AGENTS.md                  ← Next.js가 자동으로 쓰는 AI 규칙 (지우지 않는다)
+├─ AGENTS.md                  ← Next.js 규칙(자동 관리) + 에이전트 목록과 총괄 규칙
+├─ agents/                    ← 역할별 지침: 기획, 디자인, 데이터, 개발, 검수, 발표 + 인계 기록
 ├─ README.md                  ← create-next-app 기본 문서
 ├─ app/                       ← Next.js 앱 (App Router)
 ├─ public/                    ← 앱에서 쓰는 정적 파일
@@ -70,6 +71,8 @@ PRD → 상태 규칙표 → ERD / IA → 유저플로우 → 요구사항 명�
 - `.obsidian/workspace.json`, `.vscode/`, `.env*`, `node_modules/`, `.next/`
 
 ## 3. Claude 작업 규칙
+
+역할별 지침은 `agents/`에 있다. `@agents/개발.md`처럼 호출하면 그 지침을 먼저 따른다 (`AGENTS.md` 총괄 규칙). 아래는 모든 역할에 공통이다.
 
 ### 시작할 때
 - 기획 문서를 고치기 전에 해당 문서의 최신본을 먼저 읽는다.
