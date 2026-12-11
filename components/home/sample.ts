@@ -18,7 +18,7 @@ export type SampleProject = {
   difficulty: "보통" | "까다로움";
   within3Days: boolean;
   budget: number;
-  perPhoto: number | null;
+  perPhoto: string | null; // "장당 약 3,750원". 작업이 여러 종류면 null
   revisions: number;
   deadline: string;
 };
@@ -32,7 +32,7 @@ export const SAMPLE_PROJECTS: SampleProject[] = [
     difficulty: "보통",
     within3Days: false,
     budget: 450000,
-    perPhoto: 15000,
+    perPhoto: "장당 약 15,000원",
     revisions: 2,
     deadline: "12월 14일",
   },
@@ -44,7 +44,7 @@ export const SAMPLE_PROJECTS: SampleProject[] = [
     difficulty: "까다로움",
     within3Days: true,
     budget: 620000,
-    perPhoto: 2818,
+    perPhoto: null,
     revisions: 2,
     deadline: "12월 13일",
   },

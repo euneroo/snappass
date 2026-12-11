@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { HomeView } from "@/components/home/home-view";
-import type { Viewer } from "@/components/home/sample";
+import { SAMPLE_PROJECTS, type Viewer } from "@/components/home/sample";
 import { cn } from "@/lib/utils";
 
 const VIEWERS: { id: Viewer; label: string }[] = [
@@ -34,7 +34,7 @@ export function HomePreview() {
           </button>
         ))}
       </div>
-      <HomeView viewer={viewer} unread={viewer === "guest" ? 0 : 2} />
+      <HomeView viewer={viewer} unread={viewer === "guest" ? 0 : 2} projects={SAMPLE_PROJECTS} />
     </div>
   );
 }

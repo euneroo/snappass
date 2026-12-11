@@ -1,8 +1,53 @@
 import { HomeView } from "@/components/home/home-view";
+import type { SampleProject } from "@/components/home/sample";
+import { perUnitLabel, worksSummary } from "@/components/project-bits";
 import { getViewer } from "@/lib/auth";
+import { deadlineLabel } from "@/lib/dates";
+import { labelOf, SHOOT_TYPE_OPTIONS } from "@/lib/labels";
+import { recommendProjects, recruitingSoon, type ProjectRow } from "@/lib/projects";
+import { createClient } from "@/lib/supabase/server";
 
 // 홈 (IA 홈). 로그인한 사람의 역할에 따라 강조 버튼과 메뉴가 다르다 (AUTH-06)
+// 로그인 전·작가: 마감 가까운 모집 중 3개. 편집자: 추천 프로젝트 (REC-02, 규칙 0-1)
 export default async function Home() {
-  const { viewer, unread } = await getViewer();
-  return <HomeView viewer={viewer} unread={unread} />;
+  const { viewer, unread, me } = await getViewer();
+
+  let rows: ProjectRow[] = [];
+  let needsProfile = false;
+  if (viewer === "editor" && me) {
+    const supabase = await createClient();
+    const [{ data: ep }, { data: applied }] = await Promise.all([
+      supabase.from("editor_profiles").select("main_shoot_type, work_types").eq("user_id", me.id).maybeSingle(),
+      supabase.from("applications").select("project_id").eq("editor_id", me.id),
+    ]);
+    if (ep?.main_shoot_type && ep.work_types?.length) {
+      rows = await recommendProjects({
+        shootType: ep.main_shoot_type,
+        workTypes: ep.work_types,
+        excludeIds: (applied ?? []).map((a) => a.project_id),
+        limit: 3,
+      });
+      if (rows.length === 0) rows = await recruitingSoon(3);
+    } else {
+      needsProfile = true;
+      rows = await recruitingSoon(3);
+    }
+  } else {
+    rows = await recruitingSoon(3);
+  }
+
+  const projects: SampleProject[] = rows.map((p) => ({
+    id: p.id,
+    title: p.title,
+    shootType: labelOf(SHOOT_TYPE_OPTIONS, p.shoot_type),
+    works: worksSummary(p.works, true),
+    difficulty: p.difficulty === "hard" ? "까다로움" : "보통",
+    within3Days: p.work_days <= 3,
+    budget: p.budget,
+    perPhoto: perUnitLabel(p.budget, p.works),
+    revisions: p.revision_limit,
+    deadline: deadlineLabel(p.recruit_end_at),
+  }));
+
+  return <HomeView viewer={viewer} unread={unread} projects={projects} needsProfile={needsProfile} />;
 }

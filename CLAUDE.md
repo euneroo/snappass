@@ -18,19 +18,19 @@
 
 | 스프린트 | 기간 | 목표 |
 |---|---|---|
-| 1. 설계와 준비 | 12/7~12/9 | 설계, 첫 배포, 로그인과 프로필 |
-| 2. 기본 기능 | 12/10~12/13 | 프로젝트, 지원, 알림, 보정 비교 |
-| 3. 거래 기능 | 12/14~12/16 | 계약, 결제, 납품, 정산, 리뷰 |
-| 4. 마무리 | 12/17~12/19 | AI 견적, 점검, 제출, 리허설 |
+| 1. 설계와 준비 | 12/7~12/12 | 설계, DB, 첫 배포, 로그인과 프로필 |
+| 2. 기본 기능 | 12/13 | 프로젝트, 지원, 수락·거절, 알림 |
+| 3. 거래와 차별화 | 12/14~12/15 | 계약, 결제, 납품, 정산, 리뷰 / 보정 비교, AI 견적 |
+| 4. 마무리 | 12/16~12/21 | 점검·산출물(12/16), 여유(12/17~19), 제출(12/20), 발표(12/21) |
 
-일정이 밀리면 보정 비교 화면, 디자인 다듬기 순으로 줄인다.
+일정이 밀리면 디자인 다듬기, 미룬 예외 규칙 순으로 줄인다. 보정 비교 최소 버전, 결제 금액 검증, RLS는 줄이지 않는다. 기준은 `스냅패스 노션 워크스페이스.md` 스프린트 계획서.
 
 ### 기술 스택
 
 - **설치됨:** Next.js 16.5 (App Router, Cache Components), React 19.3, TypeScript, Tailwind CSS 4.3 (Turbopack 로더), shadcn/ui (base-nova, Base UI), lucide-react, Pretendard (본문 글꼴)
 - **연결됨:** Supabase (Auth 이메일·Google, DB 16개 테이블, RLS, Storage, pg_cron, `@supabase/ssr`), Vercel 배포 (`snappass-kr.vercel.app`), zod
 - **예정 (과제 요구):** Vercel AI SDK, 토스페이먼츠 테스트 결제
-- **현재 상태:** 홈, 로그인·가입, 역할 선택, 내 프로필, 개인정보처리방침, 디자인 미리보기(`/design`). DB는 모든 거래 함수까지 만들어 두었다.
+- **현재 상태:** 홈, 로그인·가입, 역할 선택, 내 프로필, 프로젝트 등록·목록·상세, 지원, 수락·거절, 북마크, 알림, 개인정보처리방침, 디자인 미리보기(`/design`). DB는 모든 거래 함수까지 만들어 두었다. 다음은 계약·결제·납품(12/14).
 
 ## 2. 폴더 구조
 
@@ -44,14 +44,19 @@ snappass/
 ├─ app/                       ← Next.js 앱 (App Router)
 │  ├─ globals.css               디자인 규칙: 강조색(--brand), 상태 배지, 보정 작업면 색
 │  ├─ login/, auth/callback/    로그인·가입, Google 로그인 마무리
-│  ├─ onboarding/, me/          역할 선택, 내 프로필
+│  ├─ onboarding/, me/          역할 선택, 내 프로필, 내 프로젝트·지원자 관리, 내 지원 현황, 북마크
+│  ├─ projects/                 목록, 상세·지원, 등록·수정 (actions.ts에 Server Action)
+│  ├─ notifications/            알림
 │  ├─ privacy/                  개인정보처리방침 (Google 앱 게시용)
 │  └─ design/                   디자인 미리보기 (검색 제외, 발표 전에 지우거나 숨김)
 ├─ components/
 │  ├─ ui/                       shadcn/ui 컴포넌트 (`npx shadcn@latest add 이름`으로 추가)
-│  ├─ home/                     홈 화면 (sample.ts는 DB 연결 전 시연용 예시)
+│  ├─ home/                     홈 화면 (sample.ts는 /design 미리보기용 예시)
+│  ├─ page-shell.tsx            헤더 + 본문 틀, 안내 줄, 빈 상태
+│  ├─ project-bits.tsx          상태 배지, 프로젝트 목록 한 줄
 │  └─ site-header.tsx           역할별 헤더 메뉴
-├─ lib/                       ← 공통 함수: `supabase/`(서버·브라우저 클라이언트), `auth.ts`(지금 로그인한 사람), `paths.ts`, `labels.ts`(열거형 화면 이름)
+├─ lib/                       ← 공통 함수: `supabase/`(서버·브라우저 클라이언트), `auth.ts`(지금 로그인한 사람), `paths.ts`, `labels.ts`(열거형 화면 이름), `projects.ts`(프로젝트 읽기), `money.ts`(표준 작업일·할증·수수료), `dates.ts`(한국 시간 날짜)
+├─ scripts/                   ← `seed-accounts.mjs`: 테스트 계정과 예시 프로젝트 (`npm run seed:accounts`)
 ├─ supabase/                  ← DB: `migrations/`(SQL), `seed.sql`, `tests/`(`npm run test:db`)
 ├─ components.json            ← shadcn 설정
 ├─ public/                    ← 앱에서 쓰는 정적 파일

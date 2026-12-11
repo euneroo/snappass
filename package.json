@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:db": "node supabase/tests/db-scenario.mjs"
+    "test:db": "node supabase/tests/db-scenario.mjs",
+    "seed:accounts": "node --env-file=.env.local scripts/seed-accounts.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

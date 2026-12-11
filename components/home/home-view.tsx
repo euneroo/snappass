@@ -4,10 +4,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site-header";
 import { cn } from "@/lib/utils";
 import { LighttablePreview } from "./lighttable-preview";
-import { SAMPLE_PROJECTS, SHOOT_TYPES, won, type Viewer } from "./sample";
+import { SHOOT_TYPES, won, type SampleProject, type Viewer } from "./sample";
 
 // 홈 (IA "누구나" 홈). 로그인 전·작가·편집자에 따라 강조 버튼과 프로젝트 묶음이 다르다.
-// 프로젝트와 보정본은 DB 연결 전까지 sample.ts의 시연용 예시를 쓴다.
+// 프로젝트는 DB에서 읽어 넘겨받는다 (app/page.tsx). 보정본은 표준 원본이 준비될 때까지 sample.ts의 시연용 예시를 쓴다.
 
 const HERO_ACTIONS: Record<Viewer, { primary: [string, string]; secondary: [string, string] }> = {
   guest: { primary: ["/login?next=/projects/new", "프로젝트 등록하기"], secondary: ["/editors", "보정 비교 먼저 보기"] },
@@ -25,7 +25,17 @@ const FLOW = [
   { who: "작가", title: "승인과 정산", body: "승인하면 수수료 10%를 뺀 금액이 편집자에게 정산되고, 서로 리뷰를 남겨요." },
 ];
 
-export function HomeView({ viewer, unread = 0 }: { viewer: Viewer; unread?: number }) {
+export function HomeView({
+  viewer,
+  unread = 0,
+  projects,
+  needsProfile = false,
+}: {
+  viewer: Viewer;
+  unread?: number;
+  projects: SampleProject[];
+  needsProfile?: boolean;
+}) {
   const actions = HERO_ACTIONS[viewer];
   const isEditor = viewer === "editor";
 
@@ -125,8 +135,24 @@ export function HomeView({ viewer, unread = 0 }: { viewer: Viewer; unread?: numb
             </Link>
           </div>
 
+          {needsProfile && (
+            <p className="mt-6 text-[0.95rem] text-zinc-700">
+              주 촬영 종류와 작업을 입력하면 맞는 프로젝트를 골라 드려요.{" "}
+              <Link href="/me" className="font-semibold text-brand underline underline-offset-4">내 프로필</Link>
+            </p>
+          )}
+          {projects.length === 0 && (
+            <div className="mt-7 rounded-md border border-dashed border-zinc-300 bg-white px-6 py-10">
+              <p className="font-semibold">지금 모집 중인 프로젝트가 없어요</p>
+              {viewer !== "editor" && (
+                <Link href={viewer === "client" ? "/projects/new" : "/login?next=/projects/new"} className="mt-3 inline-block font-semibold text-brand underline underline-offset-4">
+                  프로젝트 등록하기
+                </Link>
+              )}
+            </div>
+          )}
           <ul className="mt-7 grid gap-4 md:grid-cols-3">
-            {SAMPLE_PROJECTS.map((p) => (
+            {projects.map((p) => (
               <li key={p.id}>
                 <Link
                   href={`/projects/${p.id}`}
@@ -134,7 +160,9 @@ export function HomeView({ viewer, unread = 0 }: { viewer: Viewer; unread?: numb
                 >
                   <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
                     <span className="rounded bg-status-open px-2 py-1 text-status-open-foreground">모집 중</span>
-                    <span className="rounded border border-zinc-300 px-2 py-[3px] text-zinc-700">{p.difficulty}</span>
+                    {p.difficulty === "까다로움" && (
+                      <span className="rounded border border-zinc-300 px-2 py-[3px] text-zinc-700">{p.difficulty}</span>
+                    )}
                     {p.within3Days && (
                       <span className="rounded border border-zinc-300 px-2 py-[3px] text-zinc-700">3일 이내</span>
                     )}
@@ -152,7 +180,7 @@ export function HomeView({ viewer, unread = 0 }: { viewer: Viewer; unread?: numb
                     <div className="tabular-nums">
                       <p className="text-xl font-bold tracking-[-0.02em]">{won(p.budget)}</p>
                       <p className="text-sm text-zinc-600">
-                        {p.perPhoto ? `장당 약 ${won(p.perPhoto)}` : "릴스 포함 · 편당 금액"}
+                        {p.perPhoto ?? ""}
                       </p>
                     </div>
                     <p className="text-sm text-zinc-600">마감 {p.deadline}</p>
