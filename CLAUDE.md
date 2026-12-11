@@ -29,8 +29,9 @@
 
 - **설치됨:** Next.js 16.5 (App Router, Cache Components), React 19.3, TypeScript, Tailwind CSS 4.3 (Turbopack 로더), shadcn/ui (base-nova, Base UI), lucide-react, Pretendard (본문 글꼴)
 - **연결됨:** Supabase (Auth 이메일·Google, DB 16개 테이블, RLS, Storage, pg_cron, `@supabase/ssr`), Vercel 배포 (`snappass-kr.vercel.app`), zod
-- **예정 (과제 요구):** Vercel AI SDK, 토스페이먼츠 테스트 결제
-- **현재 상태:** 홈, 로그인·가입, 역할 선택, 내 프로필, 프로젝트 등록·목록·상세, 지원, 수락·거절, 북마크, 알림, 개인정보처리방침, 디자인 미리보기(`/design`). DB는 모든 거래 함수까지 만들어 두었다. 다음은 계약·결제·납품(12/14).
+- **설치됨 (테스트 키 대기):** 토스페이먼츠 SDK v2 (`@tosspayments/tosspayments-sdk`)
+- **예정 (과제 요구):** Vercel AI SDK
+- **현재 상태:** 홈, 로그인·가입, 역할 선택, 내 프로필, 프로젝트 등록·목록·상세, 지원, 수락·거절, 북마크, 알림, 거래 상세(서명·결제·납품·수정 요청·완료 승인·리뷰), 토스 테스트 결제, 결제·정산 내역, 개인정보처리방침, 디자인 미리보기(`/design`). 토스 테스트 키를 넣은 뒤 실제 결제창 확인이 남았다. 다음은 보정 비교·AI 견적·공개 프로필(12/15).
 
 ## 2. 폴더 구조
 
@@ -44,7 +45,8 @@ snappass/
 ├─ app/                       ← Next.js 앱 (App Router)
 │  ├─ globals.css               디자인 규칙: 강조색(--brand), 상태 배지, 보정 작업면 색
 │  ├─ login/, auth/callback/    로그인·가입, Google 로그인 마무리
-│  ├─ onboarding/, me/          역할 선택, 내 프로필, 내 프로젝트·지원자 관리, 내 지원 현황, 북마크
+│  ├─ onboarding/, me/          역할 선택, 내 프로필, 내 프로젝트·지원자 관리, 내 지원 현황, 북마크, 결제·정산 내역
+│  ├─ deals/[id]/               거래 상세(계약서·서명·납품·리뷰), pay/ 토스 결제와 성공·실패 Route Handler
 │  ├─ projects/                 목록, 상세·지원, 등록·수정 (actions.ts에 Server Action)
 │  ├─ notifications/            알림
 │  ├─ privacy/                  개인정보처리방침 (Google 앱 게시용)
@@ -55,7 +57,7 @@ snappass/
 │  ├─ page-shell.tsx            헤더 + 본문 틀, 안내 줄, 빈 상태
 │  ├─ project-bits.tsx          상태 배지, 프로젝트 목록 한 줄
 │  └─ site-header.tsx           역할별 헤더 메뉴
-├─ lib/                       ← 공통 함수: `supabase/`(서버·브라우저 클라이언트), `auth.ts`(지금 로그인한 사람), `paths.ts`, `labels.ts`(열거형 화면 이름), `projects.ts`(프로젝트 읽기), `money.ts`(표준 작업일·할증·수수료), `dates.ts`(한국 시간 날짜)
+├─ lib/                       ← 공통 함수: `supabase/`(서버·브라우저 클라이언트), `auth.ts`(지금 로그인한 사람), `paths.ts`, `labels.ts`(열거형 화면 이름), `projects.ts`(프로젝트 읽기), `money.ts`(표준 작업일·할증·수수료), `dates.ts`(한국 시간 날짜), `tax.ts`(원천징수 안내), `toss.ts`(토스 승인, 서버 전용), `errors.ts`(오류 문구 다듬기), `supabase/admin.ts`(비밀 키 클라이언트, 결제 승인에만)
 ├─ scripts/                   ← `seed-accounts.mjs`: 테스트 계정과 예시 프로젝트 (`npm run seed:accounts`)
 ├─ supabase/                  ← DB: `migrations/`(SQL), `seed.sql`, `tests/`(`npm run test:db`)
 ├─ components.json            ← shadcn 설정

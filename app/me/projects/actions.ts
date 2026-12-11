@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireMe } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { friendly } from "@/lib/errors";
 
 export type ActionResult = { ok?: boolean; error?: string; contractId?: string | null };
 
@@ -18,7 +19,7 @@ export async function ownerAction(kind: "close" | "cancel" | "delete", projectId
   const fn = { close: "close_project", cancel: "cancel_project", delete: "delete_project" }[kind];
   const supabase = await createClient();
   const { error } = await supabase.rpc(fn, { p_project_id: projectId });
-  if (error) return { error: error.message };
+  if (error) return { error: friendly(error.message) };
 
   revalidatePath("/", "layout");
   return { ok: true };
@@ -31,7 +32,7 @@ export async function rejectApplication(applicationId: string): Promise<ActionRe
   if (!uuid.safeParse(applicationId).success) return { error: "지원서를 찾을 수 없어요." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("reject_application", { p_application_id: applicationId });
-  if (error) return { error: error.message };
+  if (error) return { error: friendly(error.message) };
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -55,7 +56,7 @@ export async function acceptApplication(applicationId: string, amount: number, d
     p_amount: parsed.data.amount,
     p_days: parsed.data.days,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: friendly(error.message) };
   revalidatePath("/", "layout");
   return { ok: true, contractId: (data as string | null) ?? null };
 }

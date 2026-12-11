@@ -20,11 +20,13 @@ export function OwnerActions({
   status,
   applicants,
   layout = "row",
+  dealId = null,
 }: {
   projectId: string;
   status: ShownStatus;
   applicants: number;
   layout?: "row" | "stack";
+  dealId?: string | null;
 }) {
   const router = useRouter();
   const [asking, setAsking] = useState<"close" | "cancel" | "delete" | null>(null);
@@ -46,6 +48,18 @@ export function OwnerActions({
 
   return (
     <div className={cn("flex gap-2", stack ? "flex-col" : "flex-wrap items-center justify-end")}>
+      {dealId && (
+        <Link
+          href={`/deals/${dealId}`}
+          className={
+            stack
+              ? "inline-flex h-12 items-center justify-center rounded-md bg-brand text-[0.95rem] font-semibold text-brand-foreground hover:bg-brand/90"
+              : "inline-flex h-9 items-center justify-center rounded-md bg-brand px-3 text-sm font-semibold text-brand-foreground hover:bg-brand/90"
+          }
+        >
+          거래 보기
+        </Link>
+      )}
       {applicants > 0 || open ? (
         <Link
           href={`/me/projects/${projectId}/applications`}

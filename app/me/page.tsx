@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { getViewer, requireMe } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -63,11 +64,16 @@ export default async function MePage(props: PageProps<"/me">) {
             <h1 className="mt-1 text-[1.6rem] font-bold tracking-[-0.03em]">내 프로필</h1>
             {me.email && <p className="mt-1 text-sm text-zinc-500">{me.email} · 나에게만 보여요</p>}
           </div>
+          <div className="flex items-center gap-1">
+          <Link href="/me/payments" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-900">
+            {me.role === "client" ? "결제 내역" : "정산 내역"}
+          </Link>
           <form action={signOut}>
             <button type="submit" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-900">
               로그아웃
             </button>
           </form>
+          </div>
         </div>
 
         <ProfileForm values={values} />

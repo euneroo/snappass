@@ -7,6 +7,7 @@ import { requireMe } from "@/lib/auth";
 import { kstDate, kstEndOf, kstStartOf } from "@/lib/dates";
 import { DIFFICULTY_OPTIONS, SHOOT_TYPE_OPTIONS, valuesOf, WORK_TYPE_OPTIONS } from "@/lib/labels";
 import { createClient } from "@/lib/supabase/server";
+import { friendly } from "@/lib/errors";
 
 export type FormState = { error?: string; step?: 1 | 2 | 3 } | undefined;
 
@@ -94,7 +95,7 @@ export async function createProject(_: FormState, fd: FormData): Promise<FormSta
       works: v.works,
     },
   });
-  if (error) return { error: error.message, step: 3 };
+  if (error) return { error: friendly(error.message), step: 3 };
 
   revalidatePath("/", "layout");
   redirect(`/me/projects?done=created&id=${data}`);
@@ -140,7 +141,7 @@ export async function updateProject(projectId: string, locked: boolean, _: FormS
   if (endChanged) p.recruit_end_at = kstEndOf(endDay);
 
   const { error } = await supabase.rpc("update_project", { p_project_id: projectId, p });
-  if (error) return { error: error.message, step: locked ? 1 : 3 };
+  if (error) return { error: friendly(error.message), step: locked ? 1 : 3 };
 
   revalidatePath("/", "layout");
   redirect(`/me/projects?done=updated&id=${projectId}`);
@@ -177,7 +178,7 @@ export async function applyToProject(projectId: string, _: ApplyState, fd: FormD
     p_amount_reason: v.amount_reason || null,
     p_days: v.days ?? null,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: friendly(error.message) };
 
   revalidatePath("/", "layout");
   redirect("/me/applications?done=applied");

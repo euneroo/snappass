@@ -41,14 +41,15 @@ export default async function MyProjectsPage(props: PageProps<"/me/projects">) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("projects")
-    .select(`${PROJECT_COLUMNS}, applications(count)`)
+    .select(`${PROJECT_COLUMNS}, applications(count), contracts(id, status)`)
     .eq("client_id", me.id)
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
-  const rows = ((data ?? []) as unknown as (ProjectRow & { applications: { count: number }[] })[]).map((p) => ({
+  const rows = ((data ?? []) as unknown as (ProjectRow & { applications: { count: number }[]; contracts: { id: string; status: string }[] })[]).map((p) => ({
     ...sortWorks(p),
     shown: ownerStatus(p),
     applicants: p.applications?.[0]?.count ?? 0,
+    dealId: p.contracts?.find((c) => c.status !== "cancelled")?.id ?? null,
   }));
 
   const tab = TABS.find((t) => t.key === sp.tab) ?? TABS[0];
@@ -111,7 +112,7 @@ export default async function MyProjectsPage(props: PageProps<"/me/projects">) {
                     {worksSummary(p.works)} · {won(p.budget)} · 지원자 {p.applicants}명 · {deadlineLabel(p.recruit_end_at)}
                   </p>
                 </div>
-                <OwnerActions projectId={p.id} status={p.shown} applicants={p.applicants} />
+                <OwnerActions projectId={p.id} status={p.shown} applicants={p.applicants} dealId={p.dealId} />
               </li>
             ))}
           </ul>
