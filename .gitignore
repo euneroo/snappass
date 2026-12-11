@@ -40,9 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# obsidian (개인 작업 상태 파일)
-**/.obsidian/workspace.json
-**/.obsidian/workspace-mobile.json
+# obsidian (로컬 전용 설정)
+.obsidian/
 
 # editor
 .vscode/
