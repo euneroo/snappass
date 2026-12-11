@@ -28,8 +28,9 @@
 ### 기술 스택
 
 - **설치됨:** Next.js 16.5 (App Router, Cache Components), React 19.3, TypeScript, Tailwind CSS 4.3 (Turbopack 로더), shadcn/ui (base-nova, Base UI), lucide-react, Pretendard (본문 글꼴)
-- **예정 (과제 요구):** Supabase (Auth, DB, Storage, RLS, Realtime), Vercel AI SDK, 토스페이먼츠 테스트 결제, Vercel 배포
-- **현재 상태:** "준비 중" 홈과 디자인 미리보기(`/design`)만 있다. 기획 문서 작성 단계.
+- **연결됨:** Supabase (Auth 이메일·Google, DB 16개 테이블, RLS, Storage, pg_cron, `@supabase/ssr`), Vercel 배포 (`snappass-kr.vercel.app`), zod
+- **예정 (과제 요구):** Vercel AI SDK, 토스페이먼츠 테스트 결제
+- **현재 상태:** 홈, 로그인·가입, 역할 선택, 내 프로필, 개인정보처리방침, 디자인 미리보기(`/design`). DB는 모든 거래 함수까지 만들어 두었다.
 
 ## 2. 폴더 구조
 
@@ -39,14 +40,19 @@ snappass/
 ├─ AGENTS.md                  ← Next.js 규칙(자동 관리) + 에이전트 목록과 총괄 규칙
 ├─ agents/                    ← 역할별 지침: 코파운더(총괄), 기획, 디자인, 데이터, 개발, 검수, 발표 + 학습 노트, 인계 기록
 ├─ README.md                  ← create-next-app 기본 문서
+├─ proxy.ts                   ← 요청마다 세션 갱신, 로그인·역할 선택으로 보내기
 ├─ app/                       ← Next.js 앱 (App Router)
 │  ├─ globals.css               디자인 규칙: 강조색(--brand), 상태 배지, 보정 작업면 색
+│  ├─ login/, auth/callback/    로그인·가입, Google 로그인 마무리
+│  ├─ onboarding/, me/          역할 선택, 내 프로필
+│  ├─ privacy/                  개인정보처리방침 (Google 앱 게시용)
 │  └─ design/                   디자인 미리보기 (검색 제외, 발표 전에 지우거나 숨김)
 ├─ components/
 │  ├─ ui/                       shadcn/ui 컴포넌트 (`npx shadcn@latest add 이름`으로 추가)
 │  ├─ home/                     홈 화면 (sample.ts는 DB 연결 전 시연용 예시)
 │  └─ site-header.tsx           역할별 헤더 메뉴
-├─ lib/                       ← 공통 함수 (`utils.ts`의 `cn`)
+├─ lib/                       ← 공통 함수: `supabase/`(서버·브라우저 클라이언트), `auth.ts`(지금 로그인한 사람), `paths.ts`, `labels.ts`(열거형 화면 이름)
+├─ supabase/                  ← DB: `migrations/`(SQL), `seed.sql`, `tests/`(`npm run test:db`)
 ├─ components.json            ← shadcn 설정
 ├─ public/                    ← 앱에서 쓰는 정적 파일
 ├─ SNAP PASS 스냅패스/         ← 기획 문서 (옵시디언에서 옮겨 옴)

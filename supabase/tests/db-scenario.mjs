@@ -117,7 +117,7 @@ await denied("체결 뒤 취소", () => as("client", "select cancel_deal($1)", [
 
 console.log("\n[결제]");
 await denied("편집자는 결제 시작 불가", () => as("editor", "select * from start_payment($1)", [cid]), "내 계약만");
-const o1 = (await ok("결제 시작 1", async () => (await as("client", "select * from start_payment($1)", [cid]))[0]));
+await (ok("결제 시작 1", async () => (await as("client", "select * from start_payment($1)", [cid]))[0]));
 const o2 = (await ok("결제 다시 시작 → 이전 대기는 실패", async () => (await as("client", "select * from start_payment($1)", [cid]))[0]));
 await ok("결제 기록 상태", async () => (await db.query("select status from payments order by created_at")).rows.map(r => r.status));
 await denied("작가가 승인 함수 직접 호출", () => as("client", "select confirm_payment($1,'pk_1',$2)", [o2.order_id, o2.amount]));

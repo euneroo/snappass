@@ -30,7 +30,7 @@ export function HomeView({ viewer, unread = 0 }: { viewer: Viewer; unread?: numb
   const isEditor = viewer === "editor";
 
   return (
-    <div className="flex min-h-full flex-col bg-[#f7f7f6] text-zinc-950">
+    <div className="flex min-h-full flex-1 flex-col bg-[#f7f7f6] text-zinc-950">
       <SiteHeader viewer={viewer} unread={unread} />
 
       <main className="flex-1">
