@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# obsidian (개인 작업 상태 파일)
+**/.obsidian/workspace.json
+**/.obsidian/workspace-mobile.json
+
+# editor
+.vscode/
+
+# 비공개 과제 안내 문서 (로컬/AI 참고용, 원격 업로드 제외)
+과제기본내용/
+
+# 인물 사진 (원격 업로드 제외)
+*_face.jpg

@@ -1,0 +1,307 @@
+// 스냅패스 ERD v0.5 - dbdiagram.io 에 그대로 붙여넣기
+// 금액은 모두 원 단위 정수
+// v0.3 (2026-12-09, 상태 규칙표 v0.5 반영)
+//  - contracts: project_id, application_id 의 단순 유일 제약 제거 → "취소되지 않은 계약은 하나만" (부분 유일 인덱스)
+//  - contracts: cancelled_at, cancelled_by 추가
+//  - payments: "완료(paid)는 계약당 하나만" 으로 변경. 다시 결제할 때 남은 ready 는 failed 로 바꾼다
+//  - reject_reason: price_declined → editor_declined (바뀐 조건 거부 + 서명 전 편집자 취소)
+//  - applications: 재지원 시 비울 칸 명시, updated_at 추가
+// v0.4 (2026-12-09, 상태 규칙표 v0.6 반영)
+//  - projects.difficulty 추가 (보통 / 까다로움)
+//  - projects.standard_days 추가: 등록 당시 코드가 계산한 표준 작업일 (할증 근거)
+// v0.5 (2026-12-10, 상태 규칙표 v0.7 반영)
+//  - projects.edited_at 추가: 지원이 들어온 뒤 제목·설명을 고친 시각 ("수정됨" 표시)
+//  - 예상 원천징수액은 저장하지 않고 화면에서 계산 (contracts.snapshot 의 편집자 사업자 유형 기준)
+// dbdiagram 은 부분 인덱스를 그리지 못해 note 로 적었다. 실제 SQL 에서는 WHERE 조건을 붙인 unique index 로 만든다.
+
+Enum user_role {
+  client [note: '작가']
+  editor [note: '편집자']
+}
+Enum business_type {
+  none [note: '비사업자']
+  simplified [note: '간이과세자']
+  general [note: '일반과세자']
+  exempt [note: '면세사업자']
+  corporation [note: '법인']
+}
+Enum shoot_type {
+  ceremony [note: '본식 스냅']
+  outdoor [note: '야외 스냅']
+  iphone [note: '아이폰 스냅']
+  studio [note: '스튜디오 촬영']
+}
+Enum work_type {
+  color [note: '색감']
+  retouch [note: '인물보정']
+  background [note: '배경 정리']
+  reels [note: '릴스 편집']
+}
+Enum difficulty {
+  normal [note: '보통']
+  hard [note: '까다로움']
+}
+Enum project_status {
+  recruiting [note: '모집 중. 시작일 전이면 모집 예정으로 표시']
+  closed [note: '모집 마감']
+  contracting [note: '계약 대기']
+  working [note: '작업 중']
+  reviewing [note: '검토 중']
+  completed [note: '완료']
+  cancelled [note: '취소']
+}
+Enum application_status {
+  pending [note: '검토 중']
+  accepted [note: '수락']
+  rejected [note: '거절']
+}
+Enum reject_reason {
+  direct [note: '직접 거절']
+  other_accepted [note: '다른 지원자 수락. 재모집되면 다시 지원 가능']
+  closed [note: '모집 마감']
+  editor_declined [note: '편집자 거부: 바뀐 조건 거부 또는 서명 전 편집자 취소']
+  project_cancelled [note: '프로젝트 취소']
+}
+Enum settlement_type {
+  client_withholding [note: 'A. 작가가 직접 신고']
+}
+Enum contract_status {
+  signing [note: '서명 대기']
+  signed [note: '체결']
+  cancelled [note: '취소. 양측 서명 전에만']
+}
+Enum payment_status {
+  ready [note: '대기']
+  paid [note: '완료']
+  failed [note: '실패. 결제창을 닫고 다시 결제할 때도 남은 대기 건을 실패로 바꾼다']
+  refunded [note: '환불. 나중에 구현']
+}
+Enum payout_status {
+  pending [note: '대기']
+  paid [note: '지급 완료']
+}
+
+// ---------- 사람 ----------
+Table profiles {
+  id uuid [pk, note: 'auth.users.id 와 같은 값']
+  role user_role [note: '역할을 고르기 전에는 비어 있음']
+  name text [not null]
+  avatar_url text
+  bio text
+  created_at timestamptz [not null, default: `now()`]
+}
+Table client_profiles {
+  user_id uuid [pk]
+  studio_name text [not null, note: '상호 또는 활동명']
+  main_shoot_type shoot_type
+  website text
+  business_type business_type [not null, default: 'none']
+}
+Table editor_profiles {
+  user_id uuid [pk]
+  is_available boolean [not null, default: true, note: '작업 가능 ON/OFF']
+  main_shoot_type shoot_type [note: '추천 프로젝트 기준']
+  work_types "work_type[]" [not null, note: '할 수 있는 작업. 추천 프로젝트 기준']
+  style_tags "text[]" [note: '보정 스타일. 직접 추가 가능']
+  career_years int [not null, default: 0]
+  photo_price int [note: '장당 기본 단가']
+  reel_price int [note: '편당 기본 단가']
+  portfolio_url text
+  business_type business_type [not null, default: 'none', note: '지원자 카드 배지, 원천징수 안내 기준']
+}
+Table sample_photos {
+  id uuid [pk]
+  shoot_type shoot_type [not null, note: '샘플 종류']
+  title text [not null]
+  preview_url text [not null, note: '화면에 보일 작은 사진 주소']
+  original_url text [not null, note: '편집자가 내려받을 고화질 원본 주소']
+  sort_order int [not null, default: 0]
+}
+Table sample_edits {
+  id uuid [pk]
+  sample_photo_id uuid [not null]
+  editor_id uuid [not null]
+  image_url text [not null]
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    (sample_photo_id, editor_id) [unique, note: '원본마다 편집자당 하나']
+  }
+}
+
+// ---------- 모집 ----------
+Table projects {
+  id uuid [pk]
+  client_id uuid [not null]
+  title text [not null, note: '지원이 들어온 뒤에도 수정 가능']
+  description text [not null, note: '지원이 들어온 뒤에도 수정 가능']
+  shoot_type shoot_type [not null]
+  difficulty difficulty [not null, default: 'normal', note: '프로젝트 전체에 하나. AI 견적 입력, 편집자에게 배지로 표시']
+  budget int [not null, note: '공개 예산 총액']
+  standard_days int [not null, note: '코드가 계산한 표준 작업일 (작업별 수량 ÷ 하루 처리량). 할증 판단 근거']
+  work_days int [not null, note: '결제 후 작업 일수. 작가가 정함']
+  revision_limit int [not null, default: 2]
+  allow_portfolio boolean [not null, default: false, note: '포트폴리오 사용 허용']
+  recruit_start_at timestamptz [not null, default: `now()`]
+  recruit_end_at timestamptz [not null, note: '검토 중인 지원이 없을 때만 변경. 재모집 때 이미 지났으면 서버가 오늘 + 3일로 연장']
+  status project_status [not null, default: 'recruiting']
+  edited_at timestamptz [note: '지원이 들어온 뒤 제목·설명을 고친 시각. 값이 있으면 상세에 수정됨 표시']
+  deleted_at timestamptz [note: '값이 있으면 숨김']
+  created_at timestamptz [not null, default: `now()`]
+  Note: '지원이 한 번이라도 들어오면 title, description(과 조건에 따라 recruit_end_at) 외의 칸과 project_works 는 잠근다. 서버 함수가 확인한다. 목록 정렬용 장당 단가와 추천 프로젝트는 저장하지 않고 조회할 때 계산한다'
+}
+Table project_works {
+  id uuid [pk]
+  project_id uuid [not null]
+  work_type work_type [not null]
+  quantity int [not null, note: '장수 또는 편수. 지원이 들어오면 잠김']
+  indexes {
+    (project_id, work_type) [unique]
+  }
+}
+Table ai_estimates {
+  id uuid [pk]
+  client_id uuid [not null]
+  project_id uuid [note: '등록 전에는 비어 있음']
+  input jsonb [not null, note: '설명, 촬영 종류, 작업과 수량, 난이도']
+  items jsonb [not null, note: '작업별 금액과 근거. 구조 검증을 통과한 응답만 저장']
+  total_amount int [not null]
+  created_at timestamptz [not null, default: `now()`]
+}
+Table applications {
+  id uuid [pk]
+  project_id uuid [not null]
+  editor_id uuid [not null]
+  message text [not null]
+  proposed_amount int [not null, note: '희망 금액. 공개 예산 이상']
+  amount_reason text [note: '예산보다 높을 때 이유']
+  proposed_days int [not null, note: '제안 작업 일수. 다른 제안이 없으면 프로젝트 작업일']
+  status application_status [not null, default: 'pending']
+  reject_reason reject_reason
+  offered_amount int [note: '작가가 수락하며 정한 금액. 희망 금액이 미리 채워짐']
+  offered_days int [note: '작가가 수락하며 정한 작업 일수. 둘 다 제안값과 같으면 편집자 동의 없이 바로 계약서 생성']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`, note: '재지원하면 갱신']
+  Note: '재지원(거절 이유가 other_accepted 이고 프로젝트가 재모집됐을 때): 같은 행을 고쳐 status=pending 으로 되돌리고 reject_reason, offered_amount, offered_days 를 비운다. 이전 지원 내용은 남기지 않는다(과제 범위)'
+  indexes {
+    (project_id, editor_id) [unique, note: '중복 지원 금지. 재지원도 같은 행을 다시 씀']
+  }
+}
+Table bookmarks {
+  user_id uuid [not null]
+  project_id uuid [not null]
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    (user_id, project_id) [pk]
+  }
+}
+
+// ---------- 거래 ----------
+Table contracts {
+  id uuid [pk]
+  project_id uuid [not null, note: '취소되지 않은 계약은 프로젝트당 하나만 (부분 유일: status <> cancelled)']
+  application_id uuid [note: '취소되지 않은 계약은 지원서당 하나만 (부분 유일). 나중에 직접 제안을 추가하면 비어 있을 수 있음']
+  client_id uuid [not null]
+  editor_id uuid [not null]
+  amount int [not null, note: '합의 금액. 예상 원천징수 안내 = amount × 3.3% (원 미만 버림, 저장 안 함)']
+  fee_rate numeric [not null, default: 0.10, note: '계약 당시 수수료율']
+  settlement_type settlement_type [not null, default: 'client_withholding']
+  work_days int [not null]
+  revision_limit int [not null]
+  allow_portfolio boolean [not null]
+  snapshot jsonb [not null, note: '프로젝트명, 작업, 난이도, 양측 정보(편집자 사업자 유형 포함), 조항의 사본']
+  status contract_status [not null, default: 'signing']
+  client_signed_at timestamptz [note: '서명 순서 무관']
+  editor_signed_at timestamptz
+  cancelled_at timestamptz
+  cancelled_by uuid [note: '취소한 사람. 작가면 프로젝트 취소, 편집자면 재모집']
+  created_at timestamptz [not null, default: `now()`]
+}
+Table payments {
+  id uuid [pk]
+  contract_id uuid [not null, note: 'paid 는 계약당 하나만 (부분 유일: status = paid). 실패·대기 기록은 여러 건 가능']
+  order_id text [not null, unique, note: '토스 주문번호. 시도마다 새로 만든다']
+  payment_key text [unique, note: '토스 결제 키']
+  amount int [not null]
+  method text
+  status payment_status [not null, default: 'ready']
+  paid_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+}
+Table deliveries {
+  id uuid [pk]
+  contract_id uuid [not null]
+  round int [not null, note: '1차, 2차, 3차 납품']
+  file_url text [not null, note: '드라이브 링크']
+  message text
+  revision_request text [note: '작가의 수정 요청']
+  revision_requested_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    (contract_id, round) [unique]
+  }
+}
+Table payouts {
+  id uuid [pk]
+  contract_id uuid [not null, unique]
+  editor_id uuid [not null]
+  gross_amount int [not null, note: '정산 기준액']
+  fee_amount int [not null]
+  withholding_base int [not null, default: 0]
+  withholding_rate numeric [not null, default: 0]
+  withholding_amount int [not null, default: 0, note: '과제에서는 0']
+  net_amount int [not null, note: '실지급액']
+  editor_business_type business_type [not null, note: '정산 당시 값']
+  status payout_status [not null, default: 'pending']
+  paid_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+}
+Table reviews {
+  id uuid [pk]
+  contract_id uuid [not null]
+  reviewer_id uuid [not null]
+  reviewee_id uuid [not null]
+  rating int [not null, note: '1~5']
+  content text [not null]
+  tags "text[]"
+  created_at timestamptz [not null, default: `now()`]
+  indexes {
+    (contract_id, reviewer_id) [unique, note: '한 번만 작성']
+  }
+}
+
+// ---------- 공통 ----------
+Table notifications {
+  id uuid [pk]
+  user_id uuid [not null]
+  type text [not null]
+  message text [not null]
+  link text [not null, note: '누르면 이동할 주소']
+  read_at timestamptz [note: '비어 있으면 안 읽음']
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Ref: client_profiles.user_id - profiles.id
+Ref: editor_profiles.user_id - profiles.id
+Ref: sample_edits.sample_photo_id > sample_photos.id
+Ref: sample_edits.editor_id > profiles.id
+Ref: projects.client_id > profiles.id
+Ref: project_works.project_id > projects.id
+Ref: ai_estimates.client_id > profiles.id
+Ref: ai_estimates.project_id > projects.id
+Ref: applications.project_id > projects.id
+Ref: applications.editor_id > profiles.id
+Ref: bookmarks.user_id > profiles.id
+Ref: bookmarks.project_id > projects.id
+Ref: contracts.project_id > projects.id
+Ref: contracts.application_id > applications.id
+Ref: contracts.client_id > profiles.id
+Ref: contracts.editor_id > profiles.id
+Ref: contracts.cancelled_by > profiles.id
+Ref: payments.contract_id > contracts.id
+Ref: deliveries.contract_id > contracts.id
+Ref: payouts.contract_id - contracts.id
+Ref: payouts.editor_id > profiles.id
+Ref: reviews.contract_id > contracts.id
+Ref: reviews.reviewer_id > profiles.id
+Ref: reviews.reviewee_id > profiles.id
+Ref: notifications.user_id > profiles.id
