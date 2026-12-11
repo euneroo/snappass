@@ -27,9 +27,9 @@
 
 ### 기술 스택
 
-- **설치됨:** Next.js 16.5 (App Router), React 19.3, TypeScript, Tailwind CSS 4.3
-- **예정 (과제 요구):** Supabase (Auth, DB, Storage, RLS, Realtime), shadcn/ui, Vercel AI SDK, 토스페이먼츠 테스트 결제, Vercel 배포
-- **현재 상태:** 앱은 "준비 중" 페이지만 있다. 기획 문서 작성 단계.
+- **설치됨:** Next.js 16.5 (App Router, Cache Components), React 19.3, TypeScript, Tailwind CSS 4.3 (Turbopack 로더), shadcn/ui (base-nova, Base UI), lucide-react, Pretendard (본문 글꼴)
+- **예정 (과제 요구):** Supabase (Auth, DB, Storage, RLS, Realtime), Vercel AI SDK, 토스페이먼츠 테스트 결제, Vercel 배포
+- **현재 상태:** "준비 중" 홈과 디자인 미리보기(`/design`)만 있다. 기획 문서 작성 단계.
 
 ## 2. 폴더 구조
 
@@ -40,6 +40,14 @@ snappass/
 ├─ agents/                    ← 역할별 지침: 기획, 디자인, 데이터, 개발, 검수, 발표 + 인계 기록
 ├─ README.md                  ← create-next-app 기본 문서
 ├─ app/                       ← Next.js 앱 (App Router)
+│  ├─ globals.css               디자인 규칙: 강조색(--brand), 상태 배지, 보정 작업면 색
+│  └─ design/                   디자인 미리보기 (검색 제외, 발표 전에 지우거나 숨김)
+├─ components/
+│  ├─ ui/                       shadcn/ui 컴포넌트 (`npx shadcn@latest add 이름`으로 추가)
+│  ├─ home/                     홈 화면 (sample.ts는 DB 연결 전 시연용 예시)
+│  └─ site-header.tsx           역할별 헤더 메뉴
+├─ lib/                       ← 공통 함수 (`utils.ts`의 `cn`)
+├─ components.json            ← shadcn 설정
 ├─ public/                    ← 앱에서 쓰는 정적 파일
 ├─ SNAP PASS 스냅패스/         ← 기획 문서 (옵시디언에서 옮겨 옴)
 │  ├─ 스냅패스 PRD.md           무엇을 만들고 안 만들지, 결정 기록
