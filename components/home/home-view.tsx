@@ -202,7 +202,12 @@ export function HomeView({ viewer, unread = 0 }: { viewer: Viewer; unread?: numb
       <footer className="border-t border-zinc-200 bg-[#f7f7f6]">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-8 text-sm text-zinc-600 md:flex-row md:justify-between md:px-8">
           <span>SNAP PASS 스냅패스 · 코드잇 풀스택 과제 프로젝트</span>
-          <span>화면의 편집자 이름, 금액, 사진 자리는 시연용 예시예요.</span>
+          <span>
+            화면의 편집자 이름, 금액, 사진 자리는 시연용 예시예요.{" "}
+            <Link href="/privacy" className="underline underline-offset-2 hover:text-zinc-900">
+              개인정보처리방침
+            </Link>
+          </span>
         </div>
       </footer>
     </div>

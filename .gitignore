@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# 환경 변수 이름 목록은 올린다 (값 없음, 과제 제출 체크리스트)
+!.env.example
 
 # vercel
 .vercel
