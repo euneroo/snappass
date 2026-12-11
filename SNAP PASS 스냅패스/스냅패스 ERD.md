@@ -1,6 +1,6 @@
-# 스냅패스 ERD (v0.5 초안)
+# 스냅패스 ERD (v0.6)
 
-작성일: 2026-12-07 / 수정일: 2026-12-10
+작성일: 2026-12-07 / 수정일: 2026-12-12
 테이블 16개. 모든 칸이 적힌 원본은 `스냅패스 ERD.dbml`이고, dbdiagram.io에 붙여넣으면 그림으로 보인다.
 
 v0.3 변경 (상태 규칙표 v0.5 반영):
@@ -12,6 +12,11 @@ v0.3 변경 (상태 규칙표 v0.5 반영):
 v0.4 변경 (상태 규칙표 v0.6 반영):
 - `projects.difficulty` (보통 / 까다로움) 추가
 - `projects.standard_days` 추가: 코드가 계산한 표준 작업일을 등록 당시 값으로 남긴다
+
+v0.6 변경 (마이그레이션 작성):
+- 실제 SQL을 `supabase/migrations/`에 만들었다. 테이블 구조는 v0.5 그대로이고, 아래 "권한(RLS)", "서버 함수", "파일 저장소" 절을 새로 적었다
+- `sample_photos.shoot_type`에 유일 제약을 붙였다 (촬영 종류별로 1장)
+- 검증: `npm run test:db`가 가입부터 리뷰까지 87개 경우를 확인한다
 
 v0.5 변경 (상태 규칙표 v0.7 반영):
 - `projects.edited_at` 추가: 지원이 들어온 뒤 제목·설명을 고친 시각
@@ -89,3 +94,68 @@ erDiagram
 - 역할은 한 번 정하면 사용자가 직접 바꿀 수 없다.
 - 부분 유일 인덱스 두 개를 잊지 말 것: `contracts (project_id) WHERE status <> 'cancelled'`, `payments (contract_id) WHERE status = 'paid'`. `contracts (application_id)`도 같은 방식.
 - AI 견적 응답은 정해 둔 구조로 검증하고, 통과한 것만 `ai_estimates`에 저장한다 (RFP 3.5).
+
+## 권한 (RLS)
+
+16개 테이블 모두 RLS를 켰다. 원칙은 세 가지다.
+- **읽기**는 정책으로 연다.
+- **직접 쓰기**는 본인 정보 몇 칸만 허용한다 (칸 단위 권한).
+- **상태가 바뀌는 일**(등록, 지원, 수락, 계약, 결제, 납품, 정산, 리뷰)은 서버 함수로만 한다. 함수 안에서 본인·역할·상태·금액을 다시 확인한다.
+
+| 테이블 | 읽기 | 직접 쓰기 |
+|---|---|---|
+| `profiles` | 누구나 | 본인의 이름·사진·소개만. 역할은 `set_my_role`로 한 번만 |
+| `client_profiles`, `editor_profiles` | 누구나 | 본인 행. 행 생성은 `set_my_role` |
+| `sample_photos` | 누구나 | 없음 (시드) |
+| `sample_edits` | 누구나 | 편집자 본인만 등록·수정·삭제 |
+| `projects` | 숨김이 아니면 누구나. 작가 본인은 숨긴 것도 | 없음 (함수) |
+| `project_works` | 프로젝트를 볼 수 있으면 | 없음 (함수) |
+| `ai_estimates` | 작가 본인 | 작가 본인 저장 (프로젝트 연결은 등록 함수가) |
+| `applications` | 쓴 편집자, 그 프로젝트의 작가 | 없음 (함수). 다른 편집자는 못 본다 (규칙 6) |
+| `bookmarks` | 본인 | 본인 추가·삭제 |
+| `contracts` | 거래 당사자 | 없음 (함수) |
+| `payments`, `deliveries` | 거래 당사자 | 없음 (함수) |
+| `payouts` | 받는 편집자 | 없음 (함수) |
+| `reviews` | 누구나 (공개 프로필) | 없음 (함수) |
+| `notifications` | 본인 | 본인의 읽은 시각만 |
+
+**service_role(비밀 키)을 쓰는 곳은 두 군데뿐이다.**
+- `confirm_payment`: 서버가 토스 결제 승인을 받은 뒤 저장한다. 브라우저에서 부를 수 없다.
+- `close_expired_projects`: 예약 작업(pg_cron, 10분마다)이 마감일 지난 프로젝트를 마감한다.
+
+## 서버 함수 (상태 규칙표 5장)
+
+| 함수 | 규칙표 5장 행 | 바뀌는 테이블 | 부르는 사람 |
+|---|---|---|---|
+| `set_my_role(role)` | (역할 선택) | profiles, client/editor_profiles | 가입한 사람 |
+| `create_project(p)` | 프로젝트 등록 | projects, project_works, ai_estimates | 작가 |
+| `update_project(id, p)` | (규칙 7, 7-1) | projects, project_works | 작가 |
+| `delete_project(id)` / `cancel_project(id)` | (규칙 8) | projects, applications, notifications | 작가 |
+| `close_project(id)` / `close_expired_projects()` | 모집 마감 | projects, applications, notifications | 작가 / 예약 작업 |
+| `apply_to_project(...)` | 재지원 | applications, notifications | 편집자 |
+| `application_count(id)` | (지원자 수) | — | 누구나 |
+| `reject_application(id)` | (직접 거절) | applications, notifications | 작가 |
+| `accept_application(id, amount, days)` | 지원자 수락 (그대로 / 변경) | applications, projects, contracts, notifications | 작가 |
+| `respond_to_offer(id, agree)` | 바뀐 조건 동의 / 거부 | applications, contracts, projects, notifications | 편집자 |
+| `sign_contract(id)` | (규칙 15) | contracts, notifications | 당사자 |
+| `cancel_deal(project_id)` | 서명 전 작가 취소 / 편집자 취소 | applications, contracts, projects, notifications | 당사자 |
+| `start_payment(contract_id)` | 다시 결제 시작 | payments | 작가 |
+| `confirm_payment(order_id, key, amount)` | 결제 승인 | payments, projects, notifications | 서버 (service_role) |
+| `fail_payment(order_id)` | (결제 실패) | payments | 작가 |
+| `submit_delivery(...)` / `request_revision(...)` | (규칙 20, 21) | deliveries, projects, notifications | 편집자 / 작가 |
+| `approve_completion(contract_id)` | 완료 승인 | projects, payouts, notifications | 작가 |
+| `write_review(...)` | (규칙 24) | reviews | 당사자 |
+| `mark_all_notifications_read()` | (알림) | notifications | 본인 |
+
+- 결제 금액은 `start_payment`가 계약서에서 가져오고, `confirm_payment`가 계약 금액과 다시 비교한다 (규칙 17).
+- 수수료는 `floor(금액 × 0.10)`, 원천징수는 0원으로 저장한다 (규칙 23, PRD 9장).
+
+## 파일 저장소 (Storage)
+
+| 버킷 | 넣는 것 | 올리는 사람 |
+|---|---|---|
+| `samples` | 표준 원본 4장 | 관리자 |
+| `sample-edits` | 편집자 보정본 | 편집자 본인 폴더(`{user_id}/…`)만 |
+| `avatars` | 프로필 사진 | 본인 폴더만 |
+
+원본 전달과 납품은 드라이브 링크라서 저장소에 받지 않는다.

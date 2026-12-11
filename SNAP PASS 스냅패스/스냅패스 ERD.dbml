@@ -1,4 +1,4 @@
-// 스냅패스 ERD v0.5 - dbdiagram.io 에 그대로 붙여넣기
+// 스냅패스 ERD v0.6 - dbdiagram.io 에 그대로 붙여넣기
 // 금액은 모두 원 단위 정수
 // v0.3 (2026-12-09, 상태 규칙표 v0.5 반영)
 //  - contracts: project_id, application_id 의 단순 유일 제약 제거 → "취소되지 않은 계약은 하나만" (부분 유일 인덱스)
@@ -12,6 +12,8 @@
 // v0.5 (2026-12-10, 상태 규칙표 v0.7 반영)
 //  - projects.edited_at 추가: 지원이 들어온 뒤 제목·설명을 고친 시각 ("수정됨" 표시)
 //  - 예상 원천징수액은 저장하지 않고 화면에서 계산 (contracts.snapshot 의 편집자 사업자 유형 기준)
+// v0.6 (2026-12-12, 마이그레이션 작성)
+//  - sample_photos.shoot_type 유일 (촬영 종류별 1장). 실제 SQL은 supabase/migrations/
 // dbdiagram 은 부분 인덱스를 그리지 못해 note 로 적었다. 실제 SQL 에서는 WHERE 조건을 붙인 unique index 로 만든다.
 
 Enum user_role {
@@ -111,7 +113,7 @@ Table editor_profiles {
 }
 Table sample_photos {
   id uuid [pk]
-  shoot_type shoot_type [not null, note: '샘플 종류']
+  shoot_type shoot_type [not null, unique, note: '샘플 종류. 촬영 종류별 1장']
   title text [not null]
   preview_url text [not null, note: '화면에 보일 작은 사진 주소']
   original_url text [not null, note: '편집자가 내려받을 고화질 원본 주소']
