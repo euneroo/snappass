@@ -5,8 +5,9 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components는 끈다 (2026-12-11 결정). 로그인 정보를 읽는 화면마다 Suspense가 필요해
+  // 과제 일정에 부담이 된다. partialPrefetching은 Cache Components가 있어야 해서 함께 뺐다.
+  // 다음 메이저 버전에서는 기본으로 켜진다고 하니, 업그레이드할 때 다시 본다.
   turbopack: {
     rules: {
       "*.css": {
