@@ -29,9 +29,9 @@
 
 - **설치됨:** Next.js 16.5 (App Router, Cache Components), React 19.3, TypeScript, Tailwind CSS 4.3 (Turbopack 로더), shadcn/ui (base-nova, Base UI), lucide-react, Pretendard (본문 글꼴)
 - **연결됨:** Supabase (Auth 이메일·Google, DB 16개 테이블, RLS, Storage, pg_cron, `@supabase/ssr`), Vercel 배포 (`snappass-kr.vercel.app`), zod
-- **설치됨 (테스트 키 대기):** 토스페이먼츠 SDK v2 (`@tosspayments/tosspayments-sdk`)
+- **연결됨 (테스트 환경):** 토스페이먼츠 SDK v2 (`@tosspayments/tosspayments-sdk`)
 - **예정 (과제 요구):** Vercel AI SDK
-- **현재 상태:** 홈, 로그인·가입, 역할 선택, 내 프로필, 프로젝트 등록·목록·상세, 지원, 수락·거절, 북마크, 알림, 거래 상세(서명·결제·납품·수정 요청·완료 승인·리뷰), 토스 테스트 결제, 결제·정산 내역, 개인정보처리방침, 디자인 미리보기(`/design`). 토스 테스트 키를 넣은 뒤 실제 결제창 확인이 남았다. 다음은 보정 비교·AI 견적·공개 프로필(12/15).
+- **현재 상태:** 홈, 로그인·가입, 역할 선택, 내 프로필, 프로젝트 등록·목록·상세, 지원, 수락·거절, 북마크, 알림, 거래 상세(서명·결제·납품·수정 요청·완료 승인·리뷰), 토스 테스트 결제, 결제·정산 내역, 개인정보처리방침, 디자인 미리보기(`/design`). 토스 테스트 결제는 로컬과 배포 주소에서 실제 결제창으로 확인했다. 다음은 보정 비교·AI 견적·공개 프로필(12/15).
 
 ## 2. 폴더 구조
 
