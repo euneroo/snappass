@@ -3,11 +3,12 @@ import { Search } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site-header";
 import { cn } from "@/lib/utils";
+import { Lighttable, type LighttableTile } from "@/components/compare/lighttable";
 import { LighttablePreview } from "./lighttable-preview";
 import { SHOOT_TYPES, won, type SampleProject, type Viewer } from "./sample";
 
 // 홈 (IA "누구나" 홈). 로그인 전·작가·편집자에 따라 강조 버튼과 프로젝트 묶음이 다르다.
-// 프로젝트는 DB에서 읽어 넘겨받는다 (app/page.tsx). 보정본은 표준 원본이 준비될 때까지 sample.ts의 시연용 예시를 쓴다.
+// 프로젝트와 보정 비교는 DB에서 읽어 넘겨받는다 (app/page.tsx). 넘겨받지 못하면(/design 미리보기) 회색 자리를 보여준다.
 
 const HERO_ACTIONS: Record<Viewer, { primary: [string, string]; secondary: [string, string] }> = {
   guest: { primary: ["/login?next=/projects/new", "프로젝트 등록하기"], secondary: ["/editors", "보정 비교 먼저 보기"] },
@@ -30,11 +31,13 @@ export function HomeView({
   unread = 0,
   projects,
   needsProfile = false,
+  compare,
 }: {
   viewer: Viewer;
   unread?: number;
   projects: SampleProject[];
   needsProfile?: boolean;
+  compare?: { original: { url: string; title: string }; tiles: LighttableTile[]; focus: { x: number; y: number; scale: number } };
 }) {
   const actions = HERO_ACTIONS[viewer];
   const isEditor = viewer === "editor";
@@ -73,7 +76,25 @@ export function HomeView({
             </div>
           </div>
 
-          <LighttablePreview />
+          {compare && compare.tiles.length > 0 ? (
+            <Lighttable
+              dense
+              original={compare.original}
+              tiles={compare.tiles.slice(0, 3)}
+              focus={compare.focus}
+              tabs={<span className="font-semibold">본식 스냅 표준 원본</span>}
+              caption={
+                <>
+                  같은 원본을 편집자마다 보정한 결과예요. 원본은 AI로 만든 가상 인물이에요.{" "}
+                  <Link href="/editors" className="underline underline-offset-4">
+                    촬영 종류별로 더 보기
+                  </Link>
+                </>
+              }
+            />
+          ) : (
+            <LighttablePreview />
+          )}
         </section>
 
         {/* 프로젝트 찾기 */}

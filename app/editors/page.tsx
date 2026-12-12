@@ -1,0 +1,142 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Lighttable } from "@/components/compare/lighttable";
+import { EmptyState, PageShell, PageTitle } from "@/components/page-shell";
+import { Avatar } from "@/components/avatar";
+import { OutlineBadge } from "@/components/project-bits";
+import { labelOf, SHOOT_TYPE_OPTIONS, WORK_TYPE_OPTIONS, type ShootType } from "@/lib/labels";
+import { averageRatings, FACE_FOCUS, getEditTiles, getSamplePhotos } from "@/lib/samples";
+import { createClient } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "편집자 · 보정 비교 · 스냅패스",
+  description: "같은 표준 원본을 편집자마다 보정한 결과를 나란히 비교해요.",
+};
+
+type EditorRow = {
+  user_id: string;
+  is_available: boolean;
+  main_shoot_type: ShootType | null;
+  work_types: string[];
+  style_tags: string[] | null;
+  career_years: number;
+  photo_price: number | null;
+  profile: { name: string; avatar_url: string | null } | null;
+};
+
+// 편집자 목록·보정 비교 (IA /editors, CMP-01·03·04·06). 로그인 없이 본다.
+export default async function EditorsPage(props: PageProps<"/editors">) {
+  const sp = await props.searchParams;
+  const photos = await getSamplePhotos();
+  const type = (typeof sp.type === "string" && photos.some((p) => p.shoot_type === sp.type) ? sp.type : photos[0]?.shoot_type) as
+    | ShootType
+    | undefined;
+  const photo = photos.find((p) => p.shoot_type === type);
+  const tiles = photo ? await getEditTiles(photo.id) : [];
+
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("editor_profiles")
+    .select("user_id, is_available, main_shoot_type, work_types, style_tags, career_years, photo_price, profile:profiles!editor_profiles_user_id_fkey(name, avatar_url)");
+  const editors = (data ?? []) as unknown as EditorRow[];
+  const ratings = await averageRatings(editors.map((e) => e.user_id));
+  const { data: editCounts } = await supabase.from("sample_edits").select("editor_id");
+  const countOf = (id: string) => (editCounts ?? []).filter((e) => e.editor_id === id).length;
+  const sorted = [...editors].sort((a, b) => countOf(b.user_id) - countOf(a.user_id) || Number(b.is_available) - Number(a.is_available));
+
+  return (
+    <PageShell>
+      <PageTitle eyebrow="편집자" title="같은 원본, 편집자마다 다른 보정">
+        <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-zinc-600">
+          모든 편집자가 같은 표준 원본을 보정했어요. 촬영 종류를 고르고, 얼굴 확대로 피부와 얼굴선 처리를 비교해 보세요.
+        </p>
+      </PageTitle>
+
+      <div className="mt-8">
+        {photo ? (
+          <Lighttable
+            original={{ url: photo.preview_url, title: photo.title }}
+            tiles={tiles}
+            focus={FACE_FOCUS[photo.shoot_type]}
+            tabs={
+              <nav aria-label="촬영 종류">
+                <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                  {photos.map((p) => (
+                    <li key={p.id}>
+                      <Link
+                        href={`/editors?type=${p.shoot_type}`}
+                        scroll={false}
+                        aria-current={p.shoot_type === type ? "page" : undefined}
+                        className={cn(
+                          "inline-flex min-h-9 items-center border-b-2 pb-0.5",
+                          p.shoot_type === type ? "border-white font-semibold" : "border-transparent text-white/80 hover:text-white",
+                        )}
+                      >
+                        {labelOf(SHOOT_TYPE_OPTIONS, p.shoot_type)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            }
+            caption={
+              <>
+                표준 원본은 AI로 만든 가상 인물 사진이에요. 실존 인물이 아니에요. &quot;시연용 예시&quot; 표시가 있는 보정본은 시연을 위해 만든
+                예시예요.{" "}
+                <a href={photo.original_url} download className="underline underline-offset-4">
+                  고화질 원본 내려받기
+                </a>
+              </>
+            }
+          />
+        ) : (
+          <EmptyState title="표준 원본을 준비하고 있어요" />
+        )}
+      </div>
+
+      <section className="mt-12">
+        <h2 className="text-lg font-semibold">편집자 {editors.length}명</h2>
+        {sorted.length === 0 ? (
+          <div className="mt-4">
+            <EmptyState title="아직 등록한 편집자가 없어요" />
+          </div>
+        ) : (
+          <ul className="mt-4 divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white">
+            {sorted.map((e) => {
+              const r = ratings.get(e.user_id);
+              const n = countOf(e.user_id);
+              return (
+                <li key={e.user_id}>
+                  <Link href={`/users/${e.user_id}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-zinc-50">
+                    <div className="flex items-center gap-3">
+                      <Avatar url={e.profile?.avatar_url ?? null} name={e.profile?.name ?? "편"} />
+                      <div className="flex flex-col gap-0.5">
+                        <span className="flex flex-wrap items-center gap-2 font-semibold">
+                          {e.profile?.name ?? "편집자"}
+                          {!e.is_available && <OutlineBadge>작업 쉬는 중</OutlineBadge>}
+                        </span>
+                        <span className="text-sm text-zinc-600">
+                          {e.work_types.map((w) => labelOf(WORK_TYPE_OPTIONS, w)).join(", ") || "작업 미입력"} · 경력 {e.career_years}년
+                          {e.style_tags?.length ? ` · ${e.style_tags.slice(0, 3).join(", ")}` : ""}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-right text-sm text-zinc-600 tabular-nums">
+                      <p className="font-semibold text-zinc-900">
+                        {e.photo_price ? `장당 ${e.photo_price.toLocaleString("ko-KR")}원부터` : "단가 미입력"}
+                      </p>
+                      <p>
+                        {r ? `★ ${r.avg.toFixed(1)} (${r.n})` : "아직 리뷰 없음"} · 보정본 {n}장
+                      </p>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </PageShell>
+  );
+}

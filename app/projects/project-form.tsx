@@ -5,6 +5,7 @@ import { DIFFICULTY_EXAMPLES, DIFFICULTY_OPTIONS, SHOOT_TYPE_OPTIONS, WORK_TYPE_
 import { PER_DAY, standardDays, surchargeRate, won, type Difficulty } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { FormState } from "./actions";
+import { AiEstimateBox } from "./ai-estimate-box";
 
 export type ProjectFormValues = {
   title: string;
@@ -249,6 +250,21 @@ export function ProjectForm({
 
       {/* 3단계 */}
       <section className={cn("mt-8 flex flex-col gap-6", shownStep !== 3 && "hidden")}>
+        {mode === "create" && !locked && (
+          <AiEstimateBox
+            rate={rate}
+            onApply={(n) => setBudget(n.toLocaleString("ko-KR"))}
+            readInput={() => {
+              const fd = new FormData(formRef.current!);
+              const description = String(fd.get("description") ?? "").trim();
+              const shoot = String(fd.get("shoot_type") ?? "");
+              if (!shoot) return "1단계에서 촬영 종류를 골라야 견적을 볼 수 있어요.";
+              if (description.length < 10) return "1단계 설명을 10자 이상 적어야 견적을 볼 수 있어요.";
+              if (!works.length) return "2단계에서 작업과 수량을 골라야 견적을 볼 수 있어요.";
+              return { shoot_type: shoot as "ceremony", description, difficulty, works: works as { work_type: "retouch"; quantity: number }[] };
+            }}
+          />
+        )}
         <div className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-[0.95rem]">
           <p>
             <span className="font-semibold">표준 작업일 {std}일</span>

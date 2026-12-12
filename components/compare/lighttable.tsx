@@ -1,0 +1,125 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+
+// 보정 비교 작업면 (CMP-03~06). /editors, 지원자 관리, 공개 프로필에서 같이 쓴다.
+// 모든 칸은 같은 비율(4:5)이고, 얼굴 확대는 같은 기준점·배율을 모든 칸에 똑같이 적용한다.
+
+export type LighttableTile = {
+  editorId: string;
+  name: string;
+  tags: string[];
+  photoPrice: number | null;
+  rating: { avg: number; n: number } | null;
+  imageUrl: string;
+  demo: boolean;
+};
+
+type Focus = { x: number; y: number; scale: number };
+
+export function Lighttable({
+  original,
+  tiles,
+  focus,
+  tabs,
+  caption,
+  emptyText = "아직 이 원본에 올린 보정본이 없어요.",
+  showOriginal = true,
+  dense = false,
+}: {
+  original: { url: string; title: string };
+  tiles: LighttableTile[];
+  focus: Focus;
+  tabs?: React.ReactNode;
+  caption?: React.ReactNode;
+  emptyText?: string;
+  showOriginal?: boolean;
+  dense?: boolean; // 홈 첫 화면처럼 좁은 자리: 한 줄에 4칸까지
+}) {
+  const [face, setFace] = useState(false);
+
+  return (
+    <figure className="m-0 rounded-md bg-lighttable p-4 text-white sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <div>{tabs}</div>
+        <div role="group" aria-label="보기 방식" className="flex rounded-md bg-white/10 p-0.5">
+          {[
+            { v: false, label: "전체" },
+            { v: true, label: "얼굴 확대" },
+          ].map((o) => (
+            <button
+              key={o.label}
+              type="button"
+              aria-pressed={face === o.v}
+              onClick={() => setFace(o.v)}
+              className={cn(
+                "min-h-9 rounded-[5px] px-3 text-sm",
+                face === o.v ? "bg-white font-semibold text-zinc-950" : "text-white/85 hover:text-white",
+              )}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <ul className={cn("mt-4 grid grid-cols-2 gap-3", dense ? "sm:grid-cols-4" : "sm:grid-cols-3 lg:grid-cols-4")}>
+        {showOriginal && (
+          <li className="flex flex-col gap-2">
+            <Photo url={original.url} alt={`${original.title} (보정 전)`} face={face} focus={focus} />
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-semibold">원본</span>
+              <span className="text-xs text-white/75">보정하기 전</span>
+            </div>
+          </li>
+        )}
+        {tiles.map((t) => (
+          <li key={t.editorId} className="flex flex-col gap-2">
+            <div className="relative">
+              <Photo url={t.imageUrl} alt={`${t.name}의 보정본`} face={face} focus={focus} />
+              {t.demo && (
+                <span className="absolute top-2 left-2 rounded-[3px] bg-black/60 px-1.5 py-0.5 text-[0.7rem] text-white">
+                  시연용 예시
+                </span>
+              )}
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <Link href={`/users/${t.editorId}`} className="text-sm font-semibold hover:underline hover:underline-offset-4">
+                {t.name}
+              </Link>
+              {t.tags.length > 0 && <span className="text-xs text-white/75">{t.tags.slice(0, 3).join(" · ")}</span>}
+              <span className="text-xs text-white tabular-nums">
+                {t.photoPrice ? `장당 ${t.photoPrice.toLocaleString("ko-KR")}원부터` : "단가 미입력"}
+                {t.rating ? ` · ★ ${t.rating.avg.toFixed(1)}` : ""}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {tiles.length === 0 && <p className="mt-4 text-sm text-white/80">{emptyText}</p>}
+      {caption && <figcaption className="mt-4 text-xs leading-relaxed text-white/80">{caption}</figcaption>}
+    </figure>
+  );
+}
+
+function Photo({ url, alt, face, focus }: { url: string; alt: string; face: boolean; focus: Focus }) {
+  return (
+    <div className="aspect-[4/5] overflow-hidden rounded-[3px] bg-white/10">
+      {/* 비교 칸마다 같은 위치·배율로 확대해야 해서 next/image 대신 img와 CSS 변환을 쓴다 */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={url}
+        alt={alt}
+        loading="lazy"
+        className="size-full object-cover transition-transform duration-300"
+        style={{
+          transformOrigin: `${focus.x}% ${focus.y}%`,
+          transform: face ? `scale(${focus.scale})` : "none",
+        }}
+      />
+    </div>
+  );
+}

@@ -5,6 +5,7 @@ import { getViewer } from "@/lib/auth";
 import { deadlineLabel } from "@/lib/dates";
 import { labelOf, SHOOT_TYPE_OPTIONS } from "@/lib/labels";
 import { recommendProjects, recruitingSoon, type ProjectRow } from "@/lib/projects";
+import { FACE_FOCUS, getEditTiles, getSamplePhotos } from "@/lib/samples";
 import { createClient } from "@/lib/supabase/server";
 
 // 홈 (IA 홈). 로그인한 사람의 역할에 따라 강조 버튼과 메뉴가 다르다 (AUTH-06)
@@ -49,5 +50,11 @@ export default async function Home() {
     deadline: deadlineLabel(p.recruit_end_at),
   }));
 
-  return <HomeView viewer={viewer} unread={unread} projects={projects} needsProfile={needsProfile} />;
+  // 첫 화면 보정 비교: 본식 스냅 원본과 보정본 3장 (CMP-03, CMP-06)
+  const photo = (await getSamplePhotos()).find((p) => p.shoot_type === "ceremony");
+  const compare = photo
+    ? { original: { url: photo.preview_url, title: photo.title }, tiles: await getEditTiles(photo.id), focus: FACE_FOCUS.ceremony }
+    : undefined;
+
+  return <HomeView viewer={viewer} unread={unread} projects={projects} needsProfile={needsProfile} compare={compare} />;
 }

@@ -30,8 +30,8 @@
 - **설치됨:** Next.js 16.5 (App Router, Cache Components), React 19.3, TypeScript, Tailwind CSS 4.3 (Turbopack 로더), shadcn/ui (base-nova, Base UI), lucide-react, Pretendard (본문 글꼴)
 - **연결됨:** Supabase (Auth 이메일·Google, DB 16개 테이블, RLS, Storage, pg_cron, `@supabase/ssr`), Vercel 배포 (`snappass-kr.vercel.app`), zod
 - **연결됨 (테스트 환경):** 토스페이먼츠 SDK v2 (`@tosspayments/tosspayments-sdk`)
-- **예정 (과제 요구):** Vercel AI SDK
-- **현재 상태:** 홈, 로그인·가입, 역할 선택, 내 프로필, 프로젝트 등록·목록·상세, 지원, 수락·거절, 북마크, 알림, 거래 상세(서명·결제·납품·수정 요청·완료 승인·리뷰), 토스 테스트 결제, 결제·정산 내역, 개인정보처리방침, 디자인 미리보기(`/design`). 토스 테스트 결제는 로컬과 배포 주소에서 실제 결제창으로 확인했다. 다음은 보정 비교·AI 견적·공개 프로필(12/15).
+- **연결됨:** Vercel AI SDK 7 (`ai`) + AI Gateway (무료 크레딧, 견적 `google/gemini-2.5-flash`, 표준 원본 사진 `bfl/flux-2-pro`), sharp(시드 이미지)
+- **현재 상태:** 홈, 로그인·가입, 역할 선택, 내 프로필, 프로젝트 등록·목록·상세, 지원, 수락·거절, 북마크, 알림, 거래 상세(서명·결제·납품·수정 요청·완료 승인·리뷰), 토스 테스트 결제, 결제·정산 내역, 개인정보처리방침, 디자인 미리보기(`/design`). 토스 테스트 결제는 로컬과 배포 주소에서 실제 결제창으로 확인했다. 보정 비교(`/editors`), 보정본·프로필 사진 올리기, 지원자 보정본 비교, 공개 프로필(`/users/[id]`), AI 견적, 표준 원본 4장(AI 가상 인물)과 시연용 보정본까지 만들었다. 기능은 모두 만들었고, 다음은 점검·산출물(12/16). 
 
 ## 2. 폴더 구조
 
@@ -48,20 +48,23 @@ snappass/
 │  ├─ onboarding/, me/          역할 선택, 내 프로필, 내 프로젝트·지원자 관리, 내 지원 현황, 북마크, 결제·정산 내역
 │  ├─ deals/[id]/               거래 상세(계약서·서명·납품·리뷰), pay/ 토스 결제와 성공·실패 Route Handler
 │  ├─ projects/                 목록, 상세·지원, 등록·수정 (actions.ts에 Server Action)
+│  ├─ editors/, users/[id]/     보정 비교와 편집자 목록, 공개 프로필
 │  ├─ notifications/            알림
 │  ├─ privacy/                  개인정보처리방침 (Google 앱 게시용)
 │  └─ design/                   디자인 미리보기 (검색 제외, 발표 전에 지우거나 숨김)
 ├─ components/
 │  ├─ ui/                       shadcn/ui 컴포넌트 (`npx shadcn@latest add 이름`으로 추가)
 │  ├─ home/                     홈 화면 (sample.ts는 /design 미리보기용 예시)
+│  ├─ compare/                  보정 비교 작업면(전체 ⇄ 얼굴 확대)
+│  ├─ avatar.tsx                프로필 사진
 │  ├─ page-shell.tsx            헤더 + 본문 틀, 안내 줄, 빈 상태
 │  ├─ project-bits.tsx          상태 배지, 프로젝트 목록 한 줄
 │  └─ site-header.tsx           역할별 헤더 메뉴
-├─ lib/                       ← 공통 함수: `supabase/`(서버·브라우저 클라이언트), `auth.ts`(지금 로그인한 사람), `paths.ts`, `labels.ts`(열거형 화면 이름), `projects.ts`(프로젝트 읽기), `money.ts`(표준 작업일·할증·수수료), `dates.ts`(한국 시간 날짜), `tax.ts`(원천징수 안내), `toss.ts`(토스 승인, 서버 전용), `errors.ts`(오류 문구 다듬기), `supabase/admin.ts`(비밀 키 클라이언트, 결제 승인에만)
-├─ scripts/                   ← `seed-accounts.mjs`: 테스트 계정과 예시 프로젝트 (`npm run seed:accounts`)
+├─ lib/                       ← 공통 함수: `supabase/`(서버·브라우저 클라이언트), `auth.ts`(지금 로그인한 사람), `paths.ts`, `labels.ts`(열거형 화면 이름), `projects.ts`(프로젝트 읽기), `money.ts`(표준 작업일·할증·수수료), `dates.ts`(한국 시간 날짜), `tax.ts`(원천징수 안내), `toss.ts`(토스 승인, 서버 전용), `errors.ts`(오류 문구 다듬기), `supabase/admin.ts`(비밀 키 클라이언트, 결제 승인과 AI 견적 하루 횟수 세기에만), `samples.ts`(표준 원본·보정본 읽기, 얼굴 확대 위치), `ai-estimate.ts`(AI 견적, 서버 전용), `shrink-image.ts`(올리기 전 사진 줄이기)
+├─ scripts/                   ← `seed-accounts.mjs`: 테스트 계정과 예시 프로젝트 (`npm run seed:accounts`), `seed-samples.mjs`: 표준 원본·시연용 보정본 (`npm run seed:samples`, AI 키 필요. 만든 사진은 `.seed-cache/`에 두고 다시 쓴다)
 ├─ supabase/                  ← DB: `migrations/`(SQL), `seed.sql`, `tests/`(`npm run test:db`)
 ├─ components.json            ← shadcn 설정
-├─ public/                    ← 앱에서 쓰는 정적 파일
+├─ public/                    ← 앱에서 쓰는 정적 파일. `samples/`: 표준 원본 미리보기 4장(AI 가상 인물, 50KB 안팎). 고화질 원본은 Storage에
 ├─ SNAP PASS 스냅패스/         ← 기획 문서 (옵시디언에서 옮겨 옴)
 │  ├─ 스냅패스 PRD.md           무엇을 만들고 안 만들지, 결정 기록
 │  ├─ 스냅패스 상태 규칙표.md    상태 전환과 규칙. ERD·RLS·테스트의 기준

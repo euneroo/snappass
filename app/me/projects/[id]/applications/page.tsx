@@ -6,10 +6,12 @@ import { OutlineBadge, StatusBadge } from "@/components/project-bits";
 import { NotForYou } from "@/app/projects/not-for-you";
 import { requireMe } from "@/lib/auth";
 import { monthDay } from "@/lib/dates";
-import { APPLICATION_STATUS_LABEL, BUSINESS_TYPE_OPTIONS, labelOf, REJECT_REASON_LABEL } from "@/lib/labels";
+import { APPLICATION_STATUS_LABEL, BUSINESS_TYPE_OPTIONS, labelOf, REJECT_REASON_LABEL, SHOOT_TYPE_OPTIONS } from "@/lib/labels";
 import { won } from "@/lib/money";
 import { getProject, ownerStatus } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/server";
+import { Lighttable } from "@/components/compare/lighttable";
+import { FACE_FOCUS, getEditTiles, getSamplePhotos } from "@/lib/samples";
 import { ApplicantActions } from "./applicant-actions";
 
 export const metadata: Metadata = { title: "지원자 관리 · 스냅패스" };
@@ -32,7 +34,7 @@ type AppRow = {
   } | null;
 };
 
-// 지원자 관리 (IA /me/projects/[id]/applications, APP-10~15). 보정본 비교는 12/15에 붙인다
+// 지원자 관리 (IA /me/projects/[id]/applications, APP-10~15). 위에 지원자들의 보정본 비교 (CMP-05)
 export default async function ApplicationsPage(props: PageProps<"/me/projects/[id]/applications">) {
   const { id } = await props.params;
   const sp = await props.searchParams;
@@ -61,6 +63,11 @@ export default async function ApplicationsPage(props: PageProps<"/me/projects/[i
     return rs.length ? { avg: rs.reduce((a, b) => a + b, 0) / rs.length, n: rs.length } : null;
   };
 
+  // 이 프로젝트의 촬영 종류 원본 기준으로, 거절되지 않은 지원자들의 보정본만 (CMP-05)
+  const photo = (await getSamplePhotos()).find((p) => p.shoot_type === project.shoot_type);
+  const compareIds = apps.filter((a) => a.status !== "rejected").map((a) => a.editor_id);
+  const tiles = photo && compareIds.length ? await getEditTiles(photo.id, compareIds) : [];
+
   const status = ownerStatus(project);
   const canDecide = status === "recruiting" || status === "upcoming";
   const order = { accepted: 0, pending: 1, rejected: 2 } as const;
@@ -84,6 +91,21 @@ export default async function ApplicationsPage(props: PageProps<"/me/projects/[i
         <p className="mt-6 text-sm leading-relaxed text-zinc-700">
           한 명만 수락할 수 있어요. 수락하면 나머지 지원은 자동으로 거절되고 되돌릴 수 없어요.
         </p>
+      )}
+
+      {photo && compareIds.length > 0 && (
+        <section className="mt-6" aria-labelledby="compare-title">
+          <h2 id="compare-title" className="mb-3 text-base font-semibold">
+            지원자 보정본 비교 · {labelOf(SHOOT_TYPE_OPTIONS, photo.shoot_type)} 표준 원본
+          </h2>
+          <Lighttable
+            original={{ url: photo.preview_url, title: photo.title }}
+            tiles={tiles}
+            focus={FACE_FOCUS[photo.shoot_type]}
+            emptyText="지원자 중 이 촬영 종류의 보정본을 올린 사람이 아직 없어요."
+            caption={`지원자 ${compareIds.length}명 중 ${tiles.length}명이 이 원본의 보정본을 올렸어요. 이름을 누르면 공개 프로필을 봐요.`}
+          />
+        </section>
       )}
 
       <div className="mt-6">

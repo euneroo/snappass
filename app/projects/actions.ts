@@ -93,6 +93,8 @@ export async function createProject(_: FormState, fd: FormData): Promise<FormSta
       recruit_start_at: startAt(v.recruit_start),
       recruit_end_at: kstEndOf(v.recruit_end),
       works: v.works,
+      // AI 견적을 본 경우 그 견적을 이 프로젝트에 연결한다 (AI-05). 내 것이고 아직 연결 안 된 것만 DB가 연결한다
+      ai_estimate_id: /^[0-9a-f-]{36}$/i.test(String(fd.get("ai_estimate_id") ?? "")) ? String(fd.get("ai_estimate_id")) : null,
     },
   });
   if (error) return { error: friendly(error.message), step: 3 };
