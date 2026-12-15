@@ -114,6 +114,7 @@ await denied("서명 전 결제 시작", () => as("client", "select * from start
 await ok("작가 서명", async () => (await as("client", "select sign_contract($1) s", [cid]))[0].s);
 await ok("편집자 서명 → 체결", async () => (await as("editor", "select sign_contract($1) s", [cid]))[0].s);
 await denied("체결 뒤 취소", () => as("client", "select cancel_deal($1)", [pid]), "취소할 수 없어요");
+await denied("결제 전 원본 링크", () => as("client", "select share_originals($1,'https://drive.google.com/o')", [cid]), "결제가 끝난 뒤");
 
 console.log("\n[결제]");
 await denied("편집자는 결제 시작 불가", () => as("editor", "select * from start_payment($1)", [cid]), "내 계약만");
@@ -127,6 +128,15 @@ await ok("같은 키로 재호출해도 성공", () => as("service", "select con
 await denied("완료 뒤 다시 결제", () => as("client", "select * from start_payment($1)", [cid]), "이미 결제");
 await ok("프로젝트 작업 중", async () => (await db.query("select status from projects where id=$1", [pid])).rows[0].status);
 await ok("편집자도 결제 기록 봄", async () => (await as("editor", "select count(*)::int n from payments"))[0].n);
+
+console.log("\n[원본 전달]");
+await denied("원본 링크 전 납품", () => as("editor", "select submit_delivery($1,'https://drive.google.com/x')", [cid]), "원본 링크를 보낸 뒤");
+await denied("편집자는 원본 링크 못 보냄", () => as("editor", "select share_originals($1,'https://drive.google.com/o')", [cid]), "내 계약에만");
+await denied("원본 링크 형식", () => as("client", "select share_originals($1,'drive')", [cid]), "https");
+await ok("작가가 원본 링크 보냄", () => as("client", "select share_originals($1,'https://drive.google.com/o')", [cid]));
+await ok("편집자가 원본 링크 봄", async () => (await as("editor", "select originals_url u from contracts where id=$1", [cid]))[0].u);
+await ok("편집자에게 원본 알림", async () => (await as("editor", "select count(*)::int n from notifications where type='originals_shared'"))[0].n);
+await ok("편집자2는 원본 링크 못 봄", async () => (await as("editor2", "select count(*)::int n from contracts where originals_url is not null"))[0].n);
 
 console.log("\n[납품·수정·완료]");
 await denied("링크 형식", () => as("editor", "select submit_delivery($1,'drive')", [cid]), "https");

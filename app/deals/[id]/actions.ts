@@ -33,6 +33,14 @@ export async function cancelDeal(contractId: string, projectId: string) {
   return call(contractId, "cancel_deal", { p_project_id: projectId });
 }
 
+// 원본 사진 링크 보내기·바꾸기 (DLV-00, 규칙 19-1): 작가만, 결제 뒤에만 (DB 함수가 다시 확인)
+const linkSchema = z.string().trim().regex(/^https?:\/\/\S+$/i, "드라이브 링크를 https:// 로 시작하는 주소로 넣어 주세요.").max(2000);
+export async function shareOriginals(contractId: string, url: string) {
+  const p = linkSchema.safeParse(url);
+  if (!p.success) return { error: p.error.issues[0].message };
+  return call(contractId, "share_originals", { p_contract_id: contractId, p_url: p.data });
+}
+
 // 납품 (DLV-01): 드라이브 링크만
 const deliverySchema = z.object({
   url: z.string().trim().regex(/^https?:\/\/\S+$/i, "드라이브 링크를 https:// 로 시작하는 주소로 넣어 주세요.").max(2000),

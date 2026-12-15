@@ -9,7 +9,7 @@ import { BUSINESS_TYPE_OPTIONS, labelOf, WORK_TYPE_OPTIONS, type ShownStatus } f
 import { won } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
-import { CancelDealLink, DeliveryForm, ReviewDelivery, ReviewForm, SignBox } from "./deal-actions";
+import { CancelDealLink, DeliveryForm, OriginalsForm, ReviewDelivery, ReviewForm, SignBox } from "./deal-actions";
 
 export const metadata: Metadata = { title: "거래 상세 · 스냅패스" };
 
@@ -27,7 +27,8 @@ const EDITOR_TAGS = ["명확한 요청", "빠른 피드백", "원본 품질"];
 const DONE: Record<string, string> = {
   signed: "서명했어요.",
   cancelled: "거래를 취소했어요.",
-  paid: "결제가 끝났어요. 편집자가 작업을 시작해요.",
+  paid: "결제가 끝났어요. 이제 원본 사진 링크를 보내 주세요.",
+  originals: "원본 링크를 보냈어요. 편집자에게 알림을 보냈어요.",
   delivered: "납품했어요. 작가에게 알림을 보냈어요.",
   revision: "수정 요청을 보냈어요.",
   approved: "승인했어요. 편집자에게 정산됐어요.",
@@ -109,6 +110,16 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
     ) : (
       <p className="text-[0.95rem]">계약이 체결됐어요. 작가의 결제를 기다리고 있어요.</p>
     );
+  } else if (projectStatus === "working" && !c.originals_url) {
+    // 원본이 오기 전 (규칙 19-1): 작가는 링크를 보내고, 편집자는 기다린다
+    todo = isClient ? (
+      <>
+        <p className="mb-4 text-[0.95rem]">결제가 끝났어요. 보정할 원본 사진을 드라이브에 올리고 링크를 보내 주세요. 링크가 와야 편집자가 작업을 시작할 수 있어요.</p>
+        <OriginalsForm contractId={id} />
+      </>
+    ) : (
+      <p className="text-[0.95rem]">결제가 끝났어요. 작가가 원본 사진 링크를 보내면 알림이 가요. 링크가 오면 작업을 시작해 주세요.</p>
+    );
   } else if (projectStatus === "working") {
     todo = isEditor ? (
       <>
@@ -181,6 +192,23 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
         </h2>
         {todo}
       </section>
+
+      {c.originals_url && (
+        <section aria-labelledby="org-h" className="mt-8 rounded-md border border-zinc-200 bg-white px-5 py-4">
+          <h2 id="org-h" className="font-bold">원본 사진</h2>
+          <p className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[0.95rem]">
+            <a href={c.originals_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline underline-offset-4">
+              원본 링크 열기
+            </a>
+            {c.originals_shared_at && <span className="text-sm text-zinc-600">{fmtTime(c.originals_shared_at)}에 받음</span>}
+          </p>
+          {isClient && (projectStatus === "working" || projectStatus === "reviewing") && (
+            <div className="mt-3">
+              <OriginalsForm contractId={id} current={c.originals_url} />
+            </div>
+          )}
+        </section>
+      )}
 
       {(deliveries?.length ?? 0) > 0 && (
         <section aria-labelledby="dlv-h" className="mt-8">

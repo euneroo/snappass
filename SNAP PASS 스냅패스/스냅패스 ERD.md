@@ -1,6 +1,6 @@
-# 스냅패스 ERD (v0.6)
+# 스냅패스 ERD (v0.7)
 
-작성일: 2026-12-07 / 수정일: 2026-12-12
+작성일: 2026-12-07 / 수정일: 2026-12-15
 테이블 16개. 모든 칸이 적힌 원본은 `스냅패스 ERD.dbml`이고, dbdiagram.io에 붙여넣으면 그림으로 보인다.
 
 v0.3 변경 (상태 규칙표 v0.5 반영):
@@ -12,6 +12,10 @@ v0.3 변경 (상태 규칙표 v0.5 반영):
 v0.4 변경 (상태 규칙표 v0.6 반영):
 - `projects.difficulty` (보통 / 까다로움) 추가
 - `projects.standard_days` 추가: 코드가 계산한 표준 작업일을 등록 당시 값으로 남긴다
+
+v0.7 변경 (상태 규칙표 v0.9 반영):
+- `contracts.originals_url`, `contracts.originals_shared_at` 추가: 작가가 결제 뒤 보내는 원본 드라이브 링크 (규칙 19-1)
+- 서버 함수 `share_originals(contract_id, url)` 추가, `submit_delivery`는 원본 링크가 있어야 납품 (규칙 19-2). 마이그레이션 `20261215000100_originals.sql`
 
 v0.6 변경 (마이그레이션 작성):
 - 실제 SQL을 `supabase/migrations/`에 만들었다. 테이블 구조는 v0.5 그대로이고, 아래 "권한(RLS)", "서버 함수", "파일 저장소" 절을 새로 적었다
@@ -62,7 +66,7 @@ erDiagram
 ### 거래
 | 테이블 | 저장하는 것 | 왜 필요한가 |
 |---|---|---|
-| `contracts` | 합의 금액, 조건, 서명, 취소 | 프로젝트나 프로필이 바뀌어도 계약은 그대로여야 한다. 서명 전 취소 뒤 재모집하면 새 계약이 생긴다 |
+| `contracts` | 합의 금액, 조건, 서명, 취소, 원본 링크 | 프로젝트나 프로필이 바뀌어도 계약은 그대로여야 한다. 서명 전 취소 뒤 재모집하면 새 계약이 생긴다 |
 | `payments` | 작가가 낸 돈 | 실패하고 다시 시도한 기록도 남긴다 |
 | `deliveries` | 납품 링크, 수정 요청 | 몇 번 수정했는지 센다 |
 | `payouts` | 편집자가 받을 돈 | 수수료와 세금을 나눠 적는다 |
@@ -142,7 +146,8 @@ erDiagram
 | `start_payment(contract_id)` | 다시 결제 시작 | payments | 작가 |
 | `confirm_payment(order_id, key, amount)` | 결제 승인 | payments, projects, notifications | 서버 (service_role) |
 | `fail_payment(order_id)` | (결제 실패) | payments | 작가 |
-| `submit_delivery(...)` / `request_revision(...)` | (규칙 20, 21) | deliveries, projects, notifications | 편집자 / 작가 |
+| `share_originals(contract_id, url)` | 원본 링크 보내기·바꾸기 (규칙 19-1) | contracts, notifications | 작가 |
+| `submit_delivery(...)` / `request_revision(...)` | (규칙 19-2, 20, 21) | deliveries, projects, notifications | 편집자 / 작가 |
 | `approve_completion(contract_id)` | 완료 승인 | projects, payouts, notifications | 작가 |
 | `write_review(...)` | (규칙 24) | reviews | 당사자 |
 | `mark_all_notifications_read()` | (알림) | notifications | 본인 |

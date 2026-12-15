@@ -8,6 +8,7 @@ import {
   approveCompletion,
   cancelDeal,
   requestRevision,
+  shareOriginals,
   signContract,
   submitDelivery,
   writeReview,
@@ -103,6 +104,47 @@ export function CancelDealLink({ contractId, projectId, isEditor }: { contractId
       </div>
       <ErrorLine error={error} />
     </div>
+  );
+}
+
+// 원본 사진 링크 (DLV-00): 처음 보내기, 또는 바꾸기(접어 두었다가 펼침)
+export function OriginalsForm({ contractId, current }: { contractId: string; current?: string | null }) {
+  const [open, setOpen] = useState(!current);
+  const [url, setUrl] = useState(current ?? "");
+  const { pending, error, run } = useDealAction(contractId);
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="text-sm text-zinc-600 underline underline-offset-4 hover:text-zinc-950">
+        링크 바꾸기
+      </button>
+    );
+  }
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        run(() => shareOriginals(contractId, url), "originals");
+      }}
+      className="flex flex-col gap-3"
+    >
+      <label className="flex flex-col gap-2 text-sm font-medium">
+        원본 사진 드라이브 링크
+        <input value={url} onChange={(e) => setUrl(e.target.value)} type="url" placeholder="https://drive.google.com/…" className={cn(field, "h-11")} />
+        <span className="text-xs font-normal text-zinc-500">편집자가 열 수 있게 공유 권한을 켜 주세요. 이 링크는 거래하는 두 사람만 봐요.</span>
+      </label>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" disabled={pending} className={primary}>
+          {pending ? "보내는 중…" : current ? "바꾼 링크 보내기" : "원본 링크 보내기"}
+        </button>
+        {current && (
+          <button type="button" onClick={() => setOpen(false)} className="h-11 px-2 text-sm text-zinc-600">
+            그만두기
+          </button>
+        )}
+      </div>
+      <ErrorLine error={error} />
+    </form>
   );
 }
 

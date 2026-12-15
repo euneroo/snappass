@@ -160,7 +160,7 @@ export function ProjectForm({
             className="w-full rounded-md border border-input bg-white px-3 py-2.5 text-base leading-relaxed outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
           />
         </Field>
-        <p className="text-sm leading-relaxed text-zinc-600">원본 사진은 계약 후 드라이브 링크로 전달해요. 여기에 올리지 않아요.</p>
+        <p className="text-sm leading-relaxed text-zinc-600">원본 사진은 여기에 올리지 않아요. 결제가 끝나면 거래 화면에서 드라이브 링크로 편집자에게 보내요.</p>
       </section>
 
       {/* 2단계 */}

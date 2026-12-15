@@ -23,8 +23,8 @@ type Row = {
   offered_days: number | null;
   created_at: string;
   updated_at: string;
-  project: { title: string; budget: number } | null;
-  contracts: { id: string; status: string }[];
+  project: { title: string; budget: number; status: string } | null;
+  contracts: { id: string; status: string; editor_signed_at: string | null; originals_url: string | null }[];
 };
 
 const DONE: Record<string, string> = {
@@ -32,6 +32,16 @@ const DONE: Record<string, string> = {
   agreed: "동의했어요. 계약서가 만들어졌어요.",
   declined: "거부했어요. 이 지원은 끝났어요.",
 };
+
+// 수락된 뒤에는 "수락됨" 대신 거래의 지금 단계를 보여준다 (유저플로우 3-4 표)
+function dealStage(c: Row["contracts"][number], projectStatus?: string): { label: string; mine: boolean; cta: string } {
+  if (c.status === "signing") return c.editor_signed_at ? { label: "작가 서명 기다리는 중", mine: false, cta: "거래 보기" } : { label: "서명할 차례", mine: true, cta: "계약서 보고 서명하기" };
+  if (projectStatus === "contracting") return { label: "작가 결제 기다리는 중", mine: false, cta: "거래 보기" };
+  if (projectStatus === "working") return c.originals_url ? { label: "작업할 차례", mine: true, cta: "원본 받고 납품하기" } : { label: "원본 링크 기다리는 중", mine: false, cta: "거래 보기" };
+  if (projectStatus === "reviewing") return { label: "작가 검토 중", mine: false, cta: "거래 보기" };
+  if (projectStatus === "completed") return { label: "완료", mine: false, cta: "거래 보기" };
+  return { label: "수락됨", mine: false, cta: "거래 보기" };
+}
 
 // 내 지원 현황 (IA /me/applications, APP-17). 결과와 거절 이유, 바뀐 조건 동의·거부
 export default async function MyApplicationsPage(props: PageProps<"/me/applications">) {
@@ -43,7 +53,7 @@ export default async function MyApplicationsPage(props: PageProps<"/me/applicati
   const { data } = await supabase
     .from("applications")
     .select(
-      "id, project_id, proposed_amount, proposed_days, status, reject_reason, offered_amount, offered_days, created_at, updated_at, project:projects(title, budget), contracts(id, status)",
+      "id, project_id, proposed_amount, proposed_days, status, reject_reason, offered_amount, offered_days, created_at, updated_at, project:projects(title, budget, status), contracts(id, status, editor_signed_at, originals_url)",
     )
     .eq("editor_id", me.id)
     .order("updated_at", { ascending: false });
@@ -67,10 +77,11 @@ export default async function MyApplicationsPage(props: PageProps<"/me/applicati
             {rows.map((a) => {
               const contract = a.contracts.find((c) => c.status !== "cancelled");
               const waitingOffer = a.status === "accepted" && !contract;
+              const stage = contract ? dealStage(contract, a.project?.status) : null;
               const label =
-                a.status === "pending" ? "검토 중" : a.status === "rejected" ? "거절됨" : waitingOffer ? "조건 확인 필요" : "수락됨";
+                a.status === "pending" ? "검토 중" : a.status === "rejected" ? "거절됨" : waitingOffer ? "조건 확인 필요" : stage?.label ?? "수락됨";
               return (
-                <li key={a.id} className={cn("rounded-md border bg-white p-5", waitingOffer ? "border-brand" : "border-zinc-200")}>
+                <li key={a.id} className={cn("rounded-md border bg-white p-5", waitingOffer || stage?.mine ? "border-brand" : "border-zinc-200")}>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 flex-col gap-1">
                       <span
@@ -109,10 +120,16 @@ export default async function MyApplicationsPage(props: PageProps<"/me/applicati
                     </>
                   )}
 
-                  {contract && (
+                  {contract && stage && (
                     <div className="mt-4 flex justify-end border-t border-zinc-100 pt-4">
-                      <Link href={`/deals/${contract.id}`} className="inline-flex h-11 items-center rounded-md bg-brand px-5 text-sm font-semibold text-brand-foreground hover:bg-brand/90">
-                        계약서 보기
+                      <Link
+                        href={`/deals/${contract.id}`}
+                        className={cn(
+                          "inline-flex h-11 items-center rounded-md px-5 text-sm font-semibold",
+                          stage.mine ? "bg-brand text-brand-foreground hover:bg-brand/90" : "border border-zinc-300 bg-white text-zinc-900 hover:border-zinc-900",
+                        )}
+                      >
+                        {stage.cta}
                       </Link>
                     </div>
                   )}
