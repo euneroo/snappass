@@ -22,19 +22,19 @@ export default async function LoginPage(props: PageProps<"/login">) {
   const tabHref = (m: string) => `/login?mode=${m}${next !== "/" ? `&next=${encodeURIComponent(next)}` : ""}`;
 
   return (
-    <AuthShell>
+    <AuthShell photo>
       <div className="w-full max-w-[26rem]">
-        <h1 className="text-[1.6rem] font-bold tracking-[-0.03em]">
+        <h1 className="text-[1.75rem] leading-[1.25] font-medium">
           {mode === "signup" ? "스냅패스 가입하기" : "스냅패스 로그인"}
         </h1>
-        <p className="mt-2 text-[0.95rem] leading-relaxed text-zinc-600">
+        <p className="mt-3 text-[0.95rem] leading-relaxed text-[#393c41]">
           {mode === "signup"
             ? "가입한 뒤 작가와 편집자 중 하나를 고르면 바로 시작할 수 있어요."
             : "로그인하면 하던 화면으로 돌아가요."}
         </p>
 
         {ERRORS[errorKey] && (
-          <p role="alert" className="mt-5 rounded-md bg-red-50 px-3 py-2.5 text-sm text-red-800">
+          <p role="alert" className="mt-5 rounded-[4px] bg-red-50 px-3 py-2.5 text-sm text-red-800">
             {ERRORS[errorKey]}
           </p>
         )}
@@ -43,20 +43,20 @@ export default async function LoginPage(props: PageProps<"/login">) {
           <input type="hidden" name="next" value={next} />
           <button
             type="submit"
-            className="flex h-12 w-full items-center justify-center gap-2.5 rounded-md border border-zinc-300 bg-white text-[0.95rem] font-semibold text-zinc-900 hover:bg-zinc-50"
+            className="flex h-11 w-full items-center justify-center gap-2.5 rounded-[4px] border border-[#d0d1d2] bg-white text-sm font-medium text-ink transition-colors duration-300 hover:bg-[#eeeeee]"
           >
             <GoogleMark />
             Google로 계속하기
           </button>
         </form>
 
-        <div className="my-6 flex items-center gap-3 text-xs text-zinc-500">
-          <span className="h-px flex-1 bg-zinc-200" />
+        <div className="my-6 flex items-center gap-3 text-xs text-[#5c5e62]">
+          <span className="h-px flex-1 bg-[#eeeeee]" />
           또는 이메일로
-          <span className="h-px flex-1 bg-zinc-200" />
+          <span className="h-px flex-1 bg-[#eeeeee]" />
         </div>
 
-        <div role="tablist" aria-label="로그인 방식" className="mb-5 grid grid-cols-2 rounded-md bg-zinc-200/60 p-1 text-sm">
+        <div role="tablist" aria-label="로그인 방식" className="mb-6 grid grid-cols-2 border-b border-[#eeeeee] text-sm">
           {(["login", "signup"] as const).map((m) => (
             <Link
               key={m}
@@ -65,8 +65,8 @@ export default async function LoginPage(props: PageProps<"/login">) {
               aria-selected={mode === m}
               replace
               className={cn(
-                "flex h-9 items-center justify-center rounded-[5px] font-medium text-zinc-600",
-                mode === m && "bg-white text-zinc-950 shadow-sm",
+                "-mb-px flex h-11 items-center justify-center border-b-2 border-transparent text-[#5c5e62] transition-colors duration-300 hover:text-ink",
+                mode === m && "border-ink font-medium text-ink",
               )}
             >
               {m === "login" ? "로그인" : "가입"}

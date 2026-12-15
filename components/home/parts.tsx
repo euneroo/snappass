@@ -17,6 +17,15 @@ export const FLOW = [
 ];
 
 // 검색창과 촬영 종류 버튼 (SRCH-01)
+// 랜딩 규칙 (화면 설계 2-0, Tesla DESIGN.md에서 빌림): 랜딩·로그인 뒤 홈·로그인 화면이 같이 쓴다.
+// 버튼은 색만 바뀌고 움직이지 않는다. 모서리 4px, 한 화면에 둘까지
+export const inkButton =
+  "inline-flex h-10 w-full items-center justify-center rounded-[4px] bg-ink px-6 text-sm font-medium text-white transition-colors duration-300 hover:bg-[#393c41] disabled:opacity-60 sm:w-[13rem]";
+export const plainButton =
+  "inline-flex h-10 w-full items-center justify-center rounded-[4px] bg-white px-6 text-sm font-medium text-[#393c41] transition-colors duration-300 hover:bg-[#eeeeee] sm:w-[13rem]";
+export const sectionTitle = "text-[1.75rem] leading-[1.25] font-medium text-ink sm:text-[2.25rem]";
+export const quietLink = "text-sm text-[#5c5e62] underline-offset-4 transition-colors duration-300 hover:text-ink hover:underline";
+
 export function SearchBlock({ inputId = "home-search" }: { inputId?: string }) {
   return (
     <div className="flex flex-col gap-3">

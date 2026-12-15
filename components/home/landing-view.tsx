@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Lighttable, type LighttableTile } from "@/components/compare/lighttable";
 import { SiteHeader } from "@/components/site-header";
-import { FlowList, ProjectCards, SearchBlock, SiteFooter } from "./parts";
+import { FlowList, inkButton, plainButton, ProjectCards, quietLink, SearchBlock, sectionTitle, SiteFooter } from "./parts";
 import type { SampleProject } from "./sample";
 
 // 랜딩 페이지 (AUTH-09, PRD 결정 기록 2026-12-14). 로그인 전 첫 화면(/)에만 보인다.
@@ -28,13 +28,9 @@ const WORRIES = [
   },
 ];
 
-// 버튼 두 종류. 색만 바뀌고 움직이지 않는다
-const primary =
-  "inline-flex h-10 w-full items-center justify-center rounded-[4px] bg-ink px-6 text-sm font-medium text-white transition-colors duration-300 hover:bg-[#393c41] sm:w-[13rem]";
-const secondary =
-  "inline-flex h-10 w-full items-center justify-center rounded-[4px] bg-white px-6 text-sm font-medium text-[#393c41] transition-colors duration-300 hover:bg-[#eeeeee] sm:w-[13rem]";
-
-const h2 = "text-[1.75rem] leading-[1.25] font-medium text-ink sm:text-[2.25rem]";
+const primary = inkButton;
+const secondary = plainButton;
+const h2 = sectionTitle;
 
 export function LandingView({
   projects,
@@ -106,7 +102,7 @@ export function LandingView({
             <p className="mt-8 text-center">
               <Link
                 href="/editors"
-                className="text-sm text-[#5c5e62] underline-offset-4 transition-colors duration-300 hover:text-ink hover:underline"
+                className={quietLink}
               >
                 촬영 종류별로 더 보기
               </Link>
@@ -165,7 +161,7 @@ export function LandingView({
             <p className="mt-8 text-center">
               <Link
                 href="/projects"
-                className="text-sm text-[#5c5e62] underline-offset-4 transition-colors duration-300 hover:text-ink hover:underline"
+                className={quietLink}
               >
                 프로젝트 전체 보기
               </Link>

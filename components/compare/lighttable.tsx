@@ -90,9 +90,12 @@ export function Lighttable({
                 {t.name}
               </Link>
               {t.tags.length > 0 && <span className="text-xs text-white/75">{t.tags.slice(0, 3).join(" · ")}</span>}
-              <span className="text-xs text-white tabular-nums">
-                {t.photoPrice ? `장당 ${t.photoPrice.toLocaleString("ko-KR")}원부터` : "단가 미입력"}
-                {t.rating ? ` · ★ ${t.rating.avg.toFixed(1)}` : ""}
+              {/* 좁은 칸(홈)에서는 가격과 별점 사이에서만 줄이 바뀐다 */}
+              <span className="flex flex-wrap gap-x-1.5 text-xs text-white tabular-nums">
+                <span className="whitespace-nowrap">
+                  {t.photoPrice ? `장당 ${t.photoPrice.toLocaleString("ko-KR")}원부터` : "단가 미입력"}
+                </span>
+                {t.rating && <span className="whitespace-nowrap">★ {t.rating.avg.toFixed(1)}</span>}
               </span>
             </div>
           </li>

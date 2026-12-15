@@ -35,13 +35,13 @@ export function RoleForm({ next }: { next: string }) {
             }}
             className="group flex flex-col items-start gap-4 rounded-lg border border-zinc-300 bg-white p-5 text-left hover:border-zinc-900 focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/30 focus-visible:outline-none disabled:opacity-60"
           >
-            <span className="text-lg font-bold">{r.title}로 시작하기</span>
+            <span className="text-lg font-medium">{r.title}로 시작하기</span>
             <ul className="flex flex-col gap-1.5 text-sm leading-relaxed text-zinc-600">
               {r.lines.map((l) => (
                 <li key={l}>{l}</li>
               ))}
             </ul>
-            <span className="mt-auto text-sm font-semibold text-brand group-hover:underline">이 역할로 정하기 →</span>
+            <span className="mt-auto text-sm font-medium text-ink group-hover:underline">이 역할로 정하기 →</span>
           </button>
         ))}
       </div>

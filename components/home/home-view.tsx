@@ -1,13 +1,12 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site-header";
-import { cn } from "@/lib/utils";
 import { Lighttable, type LighttableTile } from "@/components/compare/lighttable";
 import { LighttablePreview } from "./lighttable-preview";
-import { FlowList, ProjectCards, SearchBlock, SiteFooter } from "./parts";
+import { FlowList, inkButton, plainButton, ProjectCards, quietLink, SearchBlock, sectionTitle, SiteFooter } from "./parts";
 import type { SampleProject, Viewer } from "./sample";
 
-// 홈 (IA "누구나" 홈). 로그인 전·작가·편집자에 따라 강조 버튼과 프로젝트 묶음이 다르다.
+// 로그인 뒤 홈 (IA "누구나" 홈). 작가·편집자에 따라 버튼과 프로젝트 묶음이 다르다.
+// 모양은 랜딩과 같은 규칙(화면 설계 2-0, 2-1): 흰 바탕과 #F4F4F4 띠, 굵기 500 제목, 먹색 버튼, 경계선 없음.
 // 프로젝트와 보정 비교는 DB에서 읽어 넘겨받는다 (app/page.tsx). 넘겨받지 못하면(/design 미리보기) 회색 자리를 보여준다.
 
 const HERO_ACTIONS: Record<Viewer, { primary: [string, string]; secondary: [string, string] }> = {
@@ -33,34 +32,28 @@ export function HomeView({
   const isEditor = viewer === "editor";
 
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-[#f7f7f6] text-zinc-950">
+    <div className="flex min-h-full flex-1 flex-col bg-white text-ink">
       <SiteHeader viewer={viewer} unread={unread} />
 
       <main className="flex-1">
-        {/* 첫 화면 */}
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-12 pb-14 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14 lg:pt-20 lg:pb-20">
-          <div className="flex flex-col gap-6">
-            <p className="text-sm font-semibold text-brand">웨딩 작가와 인물보정 편집자를 잇는 외주</p>
-            <h1 className="text-[2.1rem] leading-[1.22] font-bold tracking-[-0.035em] sm:text-[2.75rem]">
+        {/* 첫 화면: 메시지 하나와 보정 비교. 랜딩과 같은 규칙(굵기 500 제목, 먹색, 버튼 둘) */}
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-12 pb-16 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-14 lg:pt-20 lg:pb-24">
+          <div className="flex flex-col gap-4">
+            <h1 className="text-[1.75rem] leading-[1.25] font-medium sm:text-[2.5rem]">
               같은 원본, 다른 보정.
               <br />
-              맡기기 전에 보고 고르세요.
+              맡기기 전에 보고 고르세요
             </h1>
-            <p className="max-w-[34rem] text-[1.05rem] leading-[1.75] text-zinc-700">
-              편집자들이 같은 표준 원본을 각자 보정해 두었어요. 내 스타일에 맞는 사람을 고르고,
-              계약서와 선결제로 서로 안심하고 거래하세요.
+            <p className="max-w-[32rem] text-[0.95rem] leading-relaxed text-[#393c41]">
+              {isEditor
+                ? "표준 원본을 보정해 올려 두면, 작가가 지원자를 고를 때 내 보정본을 다른 편집자와 나란히 봐요."
+                : "편집자들이 같은 표준 원본을 각자 보정해 두었어요. 내 스타일에 맞는 사람을 고르고, 계약서와 선결제로 안심하고 맡기세요."}
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href={actions.primary[0]}
-                className={cn(buttonVariants(), "h-12 rounded-md px-6 text-base font-semibold")}
-              >
+            <div className="flex w-full max-w-[20rem] flex-col gap-3 pt-3 sm:w-auto sm:max-w-none sm:flex-row sm:gap-4">
+              <Link href={actions.primary[0]} className={inkButton}>
                 {actions.primary[1]}
               </Link>
-              <Link
-                href={actions.secondary[0]}
-                className="inline-flex min-h-12 items-center px-2 text-base font-semibold text-zinc-900 underline decoration-zinc-400 underline-offset-[6px] hover:decoration-zinc-900"
-              >
+              <Link href={actions.secondary[0]} className={`${plainButton} border border-[#d0d1d2]`}>
                 {actions.secondary[1]}
               </Link>
             </div>
@@ -87,53 +80,48 @@ export function HomeView({
           )}
         </section>
 
-        {/* 프로젝트 찾기 */}
-        <section aria-labelledby="find-heading" className="border-y border-zinc-200 bg-white">
-          <div className="mx-auto grid max-w-6xl gap-4 px-5 py-8 md:px-8 lg:grid-cols-[9rem_minmax(0,1fr)] lg:gap-10">
-            <h2 id="find-heading" className="text-lg font-bold tracking-[-0.02em] lg:pt-2.5">
-              프로젝트 찾기
-            </h2>
-            <SearchBlock />
-          </div>
-        </section>
-
-        {/* 프로젝트 묶음 */}
-        <section aria-labelledby="projects-heading" className="mx-auto max-w-6xl px-5 py-14 md:px-8 lg:py-16">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="flex flex-col gap-1.5">
-              <h2 id="projects-heading" className="text-2xl font-bold tracking-[-0.03em]">
+        {/* 프로젝트 찾기와 묶음 (SRCH-01) */}
+        <section aria-labelledby="projects-heading" className="bg-[#f4f4f4]">
+          <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 lg:py-24">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <h2 id="projects-heading" className={sectionTitle}>
                 {isEditor ? "내 작업에 맞는 프로젝트" : "지금 모집 중인 프로젝트"}
               </h2>
-              <p className="text-[0.95rem] text-zinc-600">
+              <p className="text-[0.95rem] text-[#393c41]">
                 {isEditor
                   ? "프로필의 주 촬영 종류와 할 수 있는 작업을 기준으로 골랐어요."
                   : "마감이 가까운 순서예요. 금액은 공개 예산이에요."}
               </p>
             </div>
-            <Link href="/projects" className="text-[0.95rem] font-semibold text-brand underline underline-offset-4">
-              전체 보기
-            </Link>
-          </div>
-
-          {needsProfile && (
-            <p className="mt-6 text-[0.95rem] text-zinc-700">
-              주 촬영 종류와 작업을 입력하면 맞는 프로젝트를 골라 드려요.{" "}
-              <Link href="/me" className="font-semibold text-brand underline underline-offset-4">내 프로필</Link>
+            <div className="mt-10 flex justify-center">
+              <SearchBlock />
+            </div>
+            {needsProfile && (
+              <p className="mt-6 text-center text-[0.95rem] text-[#393c41]">
+                주 촬영 종류와 작업을 입력하면 맞는 프로젝트를 골라 드려요.{" "}
+                <Link href="/me" className="font-medium text-ink underline underline-offset-4">
+                  내 프로필
+                </Link>
+              </p>
+            )}
+            <ProjectCards projects={projects} viewer={viewer} />
+            <p className="mt-8 text-center">
+              <Link href="/projects" className={quietLink}>
+                프로젝트 전체 보기
+              </Link>
             </p>
-          )}
-          <ProjectCards projects={projects} viewer={viewer} />
+          </div>
         </section>
 
-        {/* 거래 흐름 */}
-        <section aria-labelledby="flow-heading" className="border-t border-zinc-200 bg-white">
-          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-14 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-14 lg:py-16">
+        {/* 거래 순서 */}
+        <section aria-labelledby="flow-heading">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-14 lg:py-24">
             <div className="flex flex-col gap-3">
-              <h2 id="flow-heading" className="text-2xl font-bold tracking-[-0.03em]">
+              <h2 id="flow-heading" className={sectionTitle}>
                 거래는 이렇게 흘러가요
               </h2>
-              <p className="text-[0.95rem] leading-relaxed text-zinc-600">
-                돈은 작업 전에 플랫폼에 맡기고, 작가가 승인해야 편집자에게 정산돼요. 계약서에는 사진에
-                필요한 조항이 처음부터 들어 있어요.
+              <p className="text-[0.95rem] leading-relaxed text-[#393c41]">
+                돈은 작업 전에 플랫폼에 맡기고, 작가가 승인해야 편집자에게 정산돼요. 계약서에는 사진에 필요한 조항이 처음부터 들어 있어요.
               </p>
             </div>
             <FlowList />
@@ -141,7 +129,7 @@ export function HomeView({
         </section>
       </main>
 
-      <SiteFooter className="bg-[#f7f7f6]" />
+      <SiteFooter className="border-[#eeeeee] bg-white" />
     </div>
   );
 }
