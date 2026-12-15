@@ -93,6 +93,7 @@ PRD → 상태 규칙표 → ERD / IA → 유저플로우 → 요구사항 명�
 - `과제기본내용/`: 과제 원문. 로컬과 AI는 읽어도 되지만 GitHub에는 올리지 않는다.
 - `*_face.jpg`: 인물 얼굴 사진.
 - `.obsidian/`: 옵시디언은 이 PC에서만 쓴다.
+- `SNAP PASS 스냅패스/개인메모/`: 사용자의 개인 메모. AI는 읽지도 참고하지도 않는다.
 - `.vscode/`, `.env*`, `node_modules/`, `.next/`
 
 ## 3. Claude 작업 규칙

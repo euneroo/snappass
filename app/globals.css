@@ -98,19 +98,19 @@
 }
 
 /*
- * 스냅패스 디자인 규칙 (agents/디자인.md, 방향 A 라이트테이블)
+ * 스냅패스 디자인 규칙 (agents/디자인.md, 방향 A 라이트테이블 + 랜딩의 먹색)
  * - 강조색(--brand)은 "지금 할 일" 버튼, 진행 단계 현재 위치, 링크, 입력 포커스에만 쓴다.
  * - /design 미리보기는 data-accent 영역에 --brand를 직접 넣어 바꿔 본다. 결정하면 :root의 --brand만 바꾼다.
  */
 :root {
-  /* 강조색: 딥 틸 (2026-12-11 결정). 흰 글씨 대비 5.5:1 */
-  --brand: #0f766e;
+  /* 강조색: 먹색 (2026-12-15 결정, 로고·랜딩과 통일. 예전 딥 틸 #0f766e). 흰 글씨 대비 17:1 */
+  --brand: #171a20;
   --brand-foreground: #ffffff;
   --status-open: #dbeafe;
   --status-open-foreground: #1e40af;
   --status-progress: #fef3c7;
   --status-progress-foreground: #92400e;
-  /* 완료는 강조색(틸)과 헷갈리지 않도록 초록 대신 보라 */
+  /* 완료는 보라 (딥 틸 시절 정함. 먹색으로 바꾼 뒤에도 상태 색이 서로 잘 구분돼 그대로 둔다) */
   --status-done: #ede9fe;
   --status-done-foreground: #5b21b6;
   --status-closed: #e4e4e7;

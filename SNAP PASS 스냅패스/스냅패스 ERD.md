@@ -1,4 +1,4 @@
-# 스냅패스 ERD (v0.7)
+# 스냅패스 ERD (v0.8)
 
 작성일: 2026-12-07 / 수정일: 2026-12-15
 테이블 16개. 모든 칸이 적힌 원본은 `스냅패스 ERD.dbml`이고, dbdiagram.io에 붙여넣으면 그림으로 보인다.
@@ -14,8 +14,12 @@ v0.4 변경 (상태 규칙표 v0.6 반영):
 - `projects.standard_days` 추가: 코드가 계산한 표준 작업일을 등록 당시 값으로 남긴다
 
 v0.7 변경 (상태 규칙표 v0.9 반영):
-- `contracts.originals_url`, `contracts.originals_shared_at` 추가: 작가가 결제 뒤 보내는 원본 드라이브 링크 (규칙 19-1)
+- `contracts.originals_url`, `contracts.originals_shared_at` 추가: 작가가 결제 뒤 보내는 원본 드라이브 링크 (규칙 19-1).
 - 서버 함수 `share_originals(contract_id, url)` 추가, `submit_delivery`는 원본 링크가 있어야 납품 (규칙 19-2). 마이그레이션 `20261215000100_originals.sql`
+
+v0.8 변경 (상태 규칙표 v1.0 반영):
+- `contracts.originals_shared_at`은 원본 링크를 처음 받은 시각만 둔다(바꿔도 그대로). 납기 = 결제일과 이 시각 중 늦은 날 + `work_days` (규칙 19-3)
+- `share_originals`가 받은 시각을 처음 한 번만 적고, `_create_contract`의 납기 조항에 "원본이 늦으면 다시 센다"를 넣음. 마이그레이션 `20261215000200_originals_due.sql`
 
 v0.6 변경 (마이그레이션 작성):
 - 실제 SQL을 `supabase/migrations/`에 만들었다. 테이블 구조는 v0.5 그대로이고, 아래 "권한(RLS)", "서버 함수", "파일 저장소" 절을 새로 적었다

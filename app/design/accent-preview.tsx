@@ -78,8 +78,8 @@ const STEPS = ["계약", "결제", "작업", "검토", "완료"];
 const CURRENT_STEP = 1;
 
 export function AccentPreview() {
-  const [hex, setHex] = useState("#0F766E");
-  const [draft, setDraft] = useState("#0F766E");
+  const [hex, setHex] = useState("#171A20");
+  const [draft, setDraft] = useState("#171A20");
   const [ringWhite, setRingWhite] = useState(false);
   const [picked, setPicked] = useState(0);
 

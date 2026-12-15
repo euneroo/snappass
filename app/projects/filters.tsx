@@ -18,6 +18,17 @@ const SORT_OPTIONS = [
   { value: "budget", label: "총단가 높은순" },
 ] as const;
 
+const DUE_PRESETS = [
+  { days: 3, label: "3일 안" },
+  { days: 7, label: "1주 안" },
+  { days: 14, label: "2주 안" },
+] as const;
+
+// 한국 시간으로 오늘부터 n일 뒤 날짜 (YYYY-MM-DD)
+function seoulDay(n: number) {
+  return new Date(Date.now() + n * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+}
+
 const inline = "h-11 rounded-md border border-input bg-white px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 const box = "h-10 w-full rounded-md border border-input bg-white px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
@@ -27,6 +38,19 @@ export function ListControls({ query, activeCount }: { query: ListQuery; activeC
   const formRef = useRef<HTMLFormElement>(null);
   const submit = () => formRef.current?.requestSubmit();
   const [open, setOpen] = useState(false);
+  const fromRef = useRef<HTMLInputElement>(null);
+  const toRef = useRef<HTMLInputElement>(null);
+  // 예산 칸은 글자를 칠 때마다 보내지 않고, 칸을 벗어날 때 바뀌었으면 보낸다 (Enter도 보냄)
+  const submitIfChanged = (e: React.FocusEvent<HTMLInputElement>) => {
+    if (e.currentTarget.value !== e.currentTarget.defaultValue) submit();
+  };
+  const presetDue = DUE_PRESETS.some((d) => query.from === seoulDay(0) && query.to === seoulDay(d.days));
+  const customDue = Boolean(query.from || query.to) && !presetDue;
+  const pickDue = (days: number) => {
+    if (fromRef.current) fromRef.current.value = seoulDay(0);
+    if (toRef.current) toRef.current.value = seoulDay(days);
+    submit();
+  };
 
   return (
     <Form ref={formRef} action="/projects" className="contents">
@@ -67,29 +91,49 @@ export function ListControls({ query, activeCount }: { query: ListQuery; activeC
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-semibold">예산 (원)</legend>
             <div className="flex items-center gap-2">
-              <input name="min" inputMode="numeric" aria-label="최소 예산" placeholder="최소" defaultValue={query.min ?? ""} className={box} />
+              <input name="min" inputMode="numeric" aria-label="최소 예산" placeholder="최소" defaultValue={query.min ?? ""} onBlur={submitIfChanged} className={box} />
               <span className="text-zinc-400">~</span>
-              <input name="max" inputMode="numeric" aria-label="최대 예산" placeholder="최대" defaultValue={query.max ?? ""} className={box} />
+              <input name="max" inputMode="numeric" aria-label="최대 예산" placeholder="최대" defaultValue={query.max ?? ""} onBlur={submitIfChanged} className={box} />
             </div>
           </fieldset>
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-semibold">마감일</legend>
-            <div className="flex flex-col gap-2">
-              <input name="from" type="date" aria-label="마감일 시작" defaultValue={query.from} className={box} />
-              <input name="to" type="date" aria-label="마감일 끝" defaultValue={query.to} className={box} />
+            <legend className="mb-1 text-sm font-semibold">모집 마감일</legend>
+            <div className="flex flex-wrap gap-1.5">
+              {DUE_PRESETS.map((d) => (
+                <button
+                  key={d.days}
+                  type="button"
+                  onClick={() => pickDue(d.days)}
+                  aria-pressed={query.from === seoulDay(0) && query.to === seoulDay(d.days)}
+                  className="h-9 rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-800 hover:border-zinc-900 aria-pressed:border-zinc-900 aria-pressed:font-semibold"
+                >
+                  {d.label}
+                </button>
+              ))}
             </div>
+            {/* 날짜 칸 모양(mm/dd/yyyy 등)은 브라우저 언어를 따라서, 빠른 선택을 먼저 두고 칸은 "직접 정하기" 안에 둔다 */}
+            <details open={customDue} className="group text-sm">
+              <summary className="flex min-h-9 cursor-pointer list-none items-center text-zinc-600 underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
+                날짜 직접 정하기
+              </summary>
+              <div className="mt-1 flex flex-col gap-2">
+                <label className="flex items-center gap-2 text-zinc-600">
+                  <span className="w-8 shrink-0">부터</span>
+                  <input ref={fromRef} name="from" type="date" lang="ko" defaultValue={query.from} onChange={submit} className={box} />
+                </label>
+                <label className="flex items-center gap-2 text-zinc-600">
+                  <span className="w-8 shrink-0">까지</span>
+                  <input ref={toRef} name="to" type="date" lang="ko" defaultValue={query.to} onChange={submit} className={box} />
+                </label>
+              </div>
+            </details>
           </fieldset>
           <CheckGroup legend="모집 상태" name="status" options={STATUS_OPTIONS} picked={query.status} onChange={submit} />
-          <div className="flex items-center gap-3">
-            <button type="submit" className="h-10 rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold hover:border-zinc-900">
-              적용
-            </button>
-            {activeCount > 0 && (
-              <Link href="/projects" className="text-sm text-zinc-600 underline underline-offset-4 hover:text-zinc-900">
-                초기화
-              </Link>
-            )}
-          </div>
+          {activeCount > 0 && (
+            <Link href="/projects" className="self-start text-sm text-zinc-600 underline underline-offset-4 hover:text-zinc-900">
+              필터 초기화
+            </Link>
+          )}
         </div>
       </div>
     </Form>

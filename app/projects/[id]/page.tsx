@@ -12,7 +12,10 @@ import { ApplyPanel } from "./apply-panel";
 import { BookmarkButton } from "./bookmark-button";
 import { OwnerActions } from "@/app/me/projects/owner-actions";
 
-export const metadata: Metadata = { title: "프로젝트 · 스냅패스" };
+export async function generateMetadata(props: PageProps<"/projects/[id]">): Promise<Metadata> {
+  const p = await getProject((await props.params).id);
+  return { title: p && !p.deleted_at ? `${p.title} · 스냅패스` : "프로젝트 · 스냅패스" };
+}
 
 // 프로젝트 상세 (IA /projects/[id], SRCH-08, APP-01~08, REC-01, 화면 설계 4장)
 export default async function ProjectPage(props: PageProps<"/projects/[id]">) {

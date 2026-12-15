@@ -65,11 +65,13 @@ export default async function MyProjectsPage(props: PageProps<"/me/projects">) {
         </Link>
       </PageTitle>
 
-      <nav aria-label="상태" className="mt-6 -mx-1 overflow-x-auto border-b border-zinc-200">
-        <ul className="flex gap-1 whitespace-nowrap">
+      {/* 0개인 탭은 숨겨 휴대폰에서도 한 줄에 들어가게 한다 (전체와 지금 탭은 늘 보인다) */}
+      <nav aria-label="상태" className="relative mt-6 border-b border-zinc-200">
+        <ul className="-mx-1 flex gap-1 overflow-x-auto whitespace-nowrap">
           {TABS.map((t) => {
             const n = t.match.length ? rows.filter((r) => t.match.includes(r.shown)).length : rows.length;
             const current = t.key === tab.key;
+            if (n === 0 && !current && t.key !== "all") return null;
             return (
               <li key={t.key}>
                 <Link
@@ -108,8 +110,14 @@ export default async function MyProjectsPage(props: PageProps<"/me/projects">) {
                       {p.title}
                     </Link>
                   </div>
-                  <p className="text-sm text-zinc-600 tabular-nums">
-                    {worksSummary(p.works)} · {won(p.budget)} · 지원자 {p.applicants}명 · {deadlineLabel(p.recruit_end_at)}
+                  {/* 조각마다 줄바꿈하지 않게 묶어서, 좁은 화면에서는 조각 사이에서만 줄이 바뀐다 */}
+                  <p className="flex flex-wrap gap-x-1.5 text-sm text-zinc-600 tabular-nums">
+                    {[worksSummary(p.works), won(p.budget), `지원자 ${p.applicants}명`, deadlineLabel(p.recruit_end_at)].map((t, i, all) => (
+                      <span key={i} className="whitespace-nowrap">
+                        {t}
+                        {i < all.length - 1 && <span className="ml-1.5 text-zinc-400">·</span>}
+                      </span>
+                    ))}
                   </p>
                 </div>
                 <OwnerActions projectId={p.id} status={p.shown} applicants={p.applicants} dealId={p.dealId} />

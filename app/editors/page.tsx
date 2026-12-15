@@ -108,27 +108,31 @@ export default async function EditorsPage(props: PageProps<"/editors">) {
               const n = countOf(e.user_id);
               return (
                 <li key={e.user_id}>
-                  <Link href={`/users/${e.user_id}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-zinc-50">
-                    <div className="flex items-center gap-3">
+                  {/* 휴대폰: 사진 | 이름·작업·단가가 한 칸에 왼쪽 정렬. sm부터: 단가·별점을 오른쪽 칸으로 */}
+                  <Link
+                    href={`/users/${e.user_id}`}
+                    className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-4 py-4 hover:bg-zinc-50 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-5"
+                  >
+                    <div className="row-span-2 self-start sm:row-span-1 sm:self-center">
                       <Avatar url={e.profile?.avatar_url ?? null} name={e.profile?.name ?? "편"} />
-                      <div className="flex flex-col gap-0.5">
-                        <span className="flex flex-wrap items-center gap-2 font-semibold">
-                          {e.profile?.name ?? "편집자"}
-                          {!e.is_available && <OutlineBadge>작업 쉬는 중</OutlineBadge>}
-                        </span>
-                        <span className="text-sm text-zinc-600">
-                          {e.work_types.map((w) => labelOf(WORK_TYPE_OPTIONS, w)).join(", ") || "작업 미입력"} · 경력 {e.career_years}년
-                          {e.style_tags?.length ? ` · ${e.style_tags.slice(0, 3).join(", ")}` : ""}
-                        </span>
-                      </div>
                     </div>
-                    <div className="text-right text-sm text-zinc-600 tabular-nums">
-                      <p className="font-semibold text-zinc-900">
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="flex flex-wrap items-center gap-2 font-semibold">
+                        {e.profile?.name ?? "편집자"}
+                        {!e.is_available && <OutlineBadge>작업 쉬는 중</OutlineBadge>}
+                      </span>
+                      <span className="text-sm text-zinc-600">
+                        {e.work_types.map((w) => labelOf(WORK_TYPE_OPTIONS, w)).join(", ") || "작업 미입력"} · 경력 {e.career_years}년
+                        {e.style_tags?.length ? ` · ${e.style_tags.slice(0, 3).join(", ")}` : ""}
+                      </span>
+                    </div>
+                    <div className="col-start-2 flex flex-col text-sm text-zinc-600 tabular-nums sm:col-start-3 sm:items-end">
+                      <span className="font-semibold text-zinc-900">
                         {e.photo_price ? `장당 ${e.photo_price.toLocaleString("ko-KR")}원부터` : "단가 미입력"}
-                      </p>
-                      <p>
+                      </span>
+                      <span>
                         {r ? `★ ${r.avg.toFixed(1)} (${r.n})` : "아직 리뷰 없음"} · 보정본 {n}장
-                      </p>
+                      </span>
                     </div>
                   </Link>
                 </li>

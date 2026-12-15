@@ -217,7 +217,7 @@ Table contracts {
   cancelled_at timestamptz
   cancelled_by uuid [note: '취소한 사람. 작가면 프로젝트 취소, 편집자면 재모집']
   originals_url text [note: '작가가 결제 뒤 보내는 원본 드라이브 링크. 당사자만 봄 (규칙 19-1)']
-  originals_shared_at timestamptz
+  originals_shared_at timestamptz [note: '원본 링크를 처음 받은 시각. 바꿔도 그대로. 납기 = max(결제일, 이 시각) + work_days (규칙 19-3)']
   created_at timestamptz [not null, default: `now()`]
 }
 Table payments {

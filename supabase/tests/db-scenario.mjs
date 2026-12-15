@@ -136,6 +136,22 @@ await denied("원본 링크 형식", () => as("client", "select share_originals(
 await ok("작가가 원본 링크 보냄", () => as("client", "select share_originals($1,'https://drive.google.com/o')", [cid]));
 await ok("편집자가 원본 링크 봄", async () => (await as("editor", "select originals_url u from contracts where id=$1", [cid]))[0].u);
 await ok("편집자에게 원본 알림", async () => (await as("editor", "select count(*)::int n from notifications where type='originals_shared'"))[0].n);
+await ok("계약서에 원본이 늦으면 다시 센다는 조항 (규칙 19-3)", async () => {
+  const c = (await as("editor", "select snapshot->'clauses'->>0 t from contracts where id=$1", [cid]))[0].t;
+  if (!c.includes("다시 셉니다")) throw new Error(c);
+  return c;
+});
+const firstAt = (await db.query("select originals_shared_at t from contracts where id=$1", [cid])).rows[0].t;
+await db.query("update contracts set originals_shared_at = originals_shared_at - interval '1 day' where id=$1", [cid]);
+const movedAt = (await db.query("select originals_shared_at t from contracts where id=$1", [cid])).rows[0].t;
+await ok("원본 링크 바꾸기", () => as("client", "select share_originals($1,'https://drive.google.com/o2')", [cid]));
+await ok("링크를 바꿔도 처음 받은 시각 그대로 (납기 안 늘어남)", async () => {
+  const r = (await db.query("select originals_url u, originals_shared_at t from contracts where id=$1", [cid])).rows[0];
+  if (r.u !== "https://drive.google.com/o2") throw new Error("링크가 안 바뀜: " + r.u);
+  if (+r.t !== +movedAt) throw new Error(`시각이 바뀜: ${firstAt} → ${r.t}`);
+  return r.u;
+});
+await ok("링크 바뀜 알림", async () => (await as("editor", "select count(*)::int n from notifications where type='originals_shared'"))[0].n);
 await ok("편집자2는 원본 링크 못 봄", async () => (await as("editor2", "select count(*)::int n from contracts where originals_url is not null"))[0].n);
 
 console.log("\n[납품·수정·완료]");

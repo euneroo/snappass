@@ -95,9 +95,27 @@ try {
   const tpay = await main(pc);
   check("결제 내역: 완료와 실패, 원천징수 한 줄 (PAY-08, TAX-03)", tpay.includes("결제 완료") && tpay.includes("실패") && tpay.includes("예상 원천징수 9,900원"));
 
+  // 원본 링크 (규칙 19-1~19-3)
+  await pe.goto(`${BASE}/deals/${cid}`);
+  const waitText = await main(pe);
+  check("원본 전: 편집자는 기다림, 납품 칸 없음 (19-2)", waitText.includes("원본 사진 링크를 보내면") && !waitText.includes("납품하기"));
+  check("원본 전: 납기 미정 (19-3)", waitText.includes("원본 링크를 받으면 정해져요"));
+  const early2 = await e1.rpc("submit_delivery", { p_contract_id: cid, p_file_url: "https://drive.google.com/x" });
+  check("원본 전 납품 DB 거부", !!early2.error, early2.error?.message);
+  await pc.goto(`${BASE}/deals/${cid}`);
+  await pc.fill('main input[type=url]', "https://drive.google.com/drive/folders/originals1");
+  await pc.click("button:has-text('원본 링크 보내기')");
+  await pc.waitForURL(/done=originals/);
+  check("작가: 원본 링크 보냄", (await main(pc)).includes("원본 링크를 보냈어요"));
+  const { data: first } = await admin.from("contracts").select("originals_shared_at, snapshot").eq("id", cid).single();
+  check("계약서 조항: 원본 늦으면 다시 셈 (19-3)", first.snapshot.clauses[0].includes("다시 셉니다"));
+  await c.rpc("share_originals", { p_contract_id: cid, p_url: "https://drive.google.com/drive/folders/originals2" });
+  const { data: second } = await admin.from("contracts").select("originals_url, originals_shared_at").eq("id", cid).single();
+  check("링크 바꿔도 받은 시각 그대로 (19-3)", second.originals_url.endsWith("originals2") && second.originals_shared_at === first.originals_shared_at);
+
   // 납품
   await pe.goto(`${BASE}/deals/${cid}`);
-  check("편집자: 납품하기", (await main(pe)).includes("납품하기"));
+  check("편집자: 납품하기 + 납기 표시", (await main(pe)).includes("납품하기") && (await main(pe)).includes("납기"));
   await pe.fill('main input[type=url]', "drive.google.com/abc");
   await pe.click("button:has-text('납품하기')");
   await pe.waitForSelector("main [role=alert]");

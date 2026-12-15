@@ -35,3 +35,11 @@ export function addDays(day: string, n: number): string {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
+
+// 거래 납기 (규칙 19-3): 결제일과 원본 링크를 처음 받은 날 중 늦은 날 + 작업일.
+// 원본이 오기 전에는 납기를 세지 않으므로 null.
+export function dueAtOf(paidAt: string | null | undefined, originalsAt: string | null | undefined, workDays: number): string | null {
+  if (!paidAt || !originalsAt) return null;
+  const start = Math.max(new Date(paidAt).getTime(), new Date(originalsAt).getTime());
+  return new Date(start + workDays * 86_400_000).toISOString();
+}

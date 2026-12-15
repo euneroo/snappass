@@ -50,7 +50,7 @@ export default async function PaymentsPage() {
                       {monthDay(r.paid_at ?? r.created_at)} · 계약 {won(r.gross_amount)} − 수수료 {won(r.fee_amount)}
                     </span>
                   </div>
-                  <div className="text-right">
+                  <div className="flex items-baseline gap-2 sm:flex-col sm:items-end sm:gap-0">
                     <p className="text-lg font-bold">{won(r.net_amount)}</p>
                     <p className="text-sm text-zinc-600">{r.status === "paid" ? "지급 완료" : "지급 대기"}</p>
                   </div>
@@ -65,13 +65,23 @@ export default async function PaymentsPage() {
 
   const { data } = await supabase
     .from("payments")
-    .select("id, order_id, amount, method, status, paid_at, created_at, contract:contracts!inner(id, client_id, snapshot)")
+    .select("id, order_id, amount, method, status, paid_at, created_at, contract:contracts!inner(id, client_id, status, snapshot)")
     .eq("contract.client_id", me.id)
     .order("created_at", { ascending: false });
   const rows = (data ?? []) as unknown as {
     id: string; order_id: string; amount: number; method: string | null; status: string; paid_at: string | null; created_at: string;
-    contract: { id: string; snapshot: Snap };
+    contract: { id: string; status: string; snapshot: Snap };
   }[];
+  // 실패한 결제 아래 "다시 결제하기"는 그 계약이 아직 결제를 기다릴 때(서명 완료, 결제 완료 건 없음)만 보인다
+  const paidContracts = new Set(rows.filter((r) => r.status === "paid").map((r) => r.contract.id));
+  // 최신 순이므로 계약마다 가장 최근 실패 건 하나에만 단다
+  const retryRows = new Set<string>();
+  const seen = new Set<string>();
+  for (const r of rows) {
+    if (r.status !== "failed" || r.contract.status !== "signed" || paidContracts.has(r.contract.id) || seen.has(r.contract.id)) continue;
+    seen.add(r.contract.id);
+    retryRows.add(r.id);
+  }
 
   return (
     <PageShell width="narrow">
@@ -83,21 +93,31 @@ export default async function PaymentsPage() {
           <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white">
             {rows.map((r) => (
               <li key={r.id} className="px-5 py-4 tabular-nums">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                  <div className="flex min-w-0 flex-col gap-1">
                     <Link href={`/deals/${r.contract.id}`} className="font-semibold hover:underline hover:underline-offset-4">
                       {r.contract.snapshot.project.title}
                     </Link>
                     <span className="text-sm text-zinc-600">
                       {monthDay(r.paid_at ?? r.created_at)}
-                      {r.method ? ` · ${r.method}` : ""} · 주문번호 {r.order_id.slice(0, 10)}…
+                      {r.method ? ` · ${r.method}` : ""}
                     </span>
+                    {/* 토스 문의 때 불러 줄 수 있게 주문번호는 자르지 않고, 길면 줄을 바꾼다 */}
+                    <span className="text-xs break-all text-zinc-500">주문번호 {r.order_id}</span>
                   </div>
-                  <div className="text-right">
+                  <div className="flex items-baseline gap-2 sm:flex-col sm:items-end sm:gap-0">
                     <p className={cn("text-lg font-bold", r.status !== "paid" && "text-zinc-500")}>{won(r.amount)}</p>
                     <p className={cn("text-sm", r.status === "failed" ? "text-red-700" : "text-zinc-600")}>{PAY_STATUS[r.status]}</p>
                   </div>
                 </div>
+                {retryRows.has(r.id) && (
+                  <Link
+                    href={`/deals/${r.contract.id}/pay`}
+                    className="mt-3 inline-flex h-10 items-center rounded-md bg-brand px-4 text-sm font-semibold text-brand-foreground hover:bg-brand/90"
+                  >
+                    다시 결제하기
+                  </Link>
+                )}
                 {r.status === "paid" && (
                   <p className="mt-2 text-sm text-zinc-600">{withholdingNotice(r.amount, r.contract.snapshot.editor.business_type).short}</p>
                 )}

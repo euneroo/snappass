@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { MobileMenu } from "@/components/mobile-menu";
 import { cn } from "@/lib/utils";
 import type { Viewer } from "@/components/home/sample";
 
@@ -23,6 +24,9 @@ const MENUS: Record<Viewer, { href: string; label: string }[]> = {
   ],
 };
 
+const itemClass =
+  "inline-flex min-h-11 items-center rounded-md px-3 text-[0.95rem] text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950";
+
 export function SiteHeader({
   viewer,
   unread = 0,
@@ -34,7 +38,7 @@ export function SiteHeader({
 }) {
   return (
     <header className={overlay ? "absolute inset-x-0 top-0 z-10 bg-transparent" : "border-b border-zinc-200 bg-white"}>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 md:gap-x-8 md:px-8">
+      <div className="mx-auto flex max-w-6xl items-center gap-x-4 px-5 py-3 md:gap-x-8 md:px-8">
         <Link href="/" className="flex items-center py-1.5">
           <Image src="/brand/logo.png" alt="snap pass 스냅패스 홈" width={739} height={522} className="h-9 w-auto" />
         </Link>
@@ -42,18 +46,15 @@ export function SiteHeader({
         <nav
           aria-label="주 메뉴"
           className={cn(
-            "min-w-0",
-            // 메뉴가 둘이면(로그인 전) 휴대폰에서도 로고 옆 한 줄에 둔다
-            MENUS[viewer].length <= 2 ? "flex-1" : "order-3 -mx-1 w-full overflow-x-auto md:order-none md:mx-0 md:w-auto md:flex-1",
+            "min-w-0 flex-1",
+            // 로그인 뒤 메뉴 넷은 휴대폰 한 줄에 다 안 들어가서 오른쪽 "메뉴" 안으로 접는다
+            MENUS[viewer].length > 2 && "hidden md:block",
           )}
         >
           <ul className="flex gap-1 whitespace-nowrap">
             {MENUS[viewer].map((m) => (
               <li key={m.href}>
-                <Link
-                  href={m.href}
-                  className="inline-flex min-h-11 items-center rounded-md px-3 text-[0.95rem] text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950"
-                >
+                <Link href={m.href} className={itemClass}>
                   {m.label}
                 </Link>
               </li>
@@ -87,12 +88,10 @@ export function SiteHeader({
                   </span>
                 )}
               </Link>
-              <Link
-                href="/me"
-                className="inline-flex min-h-11 items-center rounded-md px-3 text-[0.95rem] text-zinc-700 hover:bg-zinc-100"
-              >
+              <Link href="/me" className={cn(itemClass, "hidden md:inline-flex")}>
                 프로필
               </Link>
+              <MobileMenu items={[...MENUS[viewer], { href: "/me", label: "프로필" }]} itemClass={itemClass} />
             </>
           )}
         </div>

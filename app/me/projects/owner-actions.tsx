@@ -47,14 +47,15 @@ export function OwnerActions({
   const visible = status === "closed" ? kinds.filter((k) => k === "delete") : kinds;
 
   return (
-    <div className={cn("flex gap-2", stack ? "flex-col" : "flex-wrap items-center justify-end")}>
+    // 휴대폰 줄 모양: 큰 버튼(거래·지원자)은 한 줄 전체, 수정·마감·취소·삭제는 아래에 같은 폭으로 나란히
+    <div className={cn("gap-2", stack ? "flex flex-col" : "grid grid-cols-3 md:flex md:flex-wrap md:items-center md:justify-end")}>
       {dealId && (
         <Link
           href={`/deals/${dealId}`}
           className={
             stack
               ? "inline-flex h-12 items-center justify-center rounded-md bg-brand text-[0.95rem] font-semibold text-brand-foreground hover:bg-brand/90"
-              : "inline-flex h-9 items-center justify-center rounded-md bg-brand px-3 text-sm font-semibold text-brand-foreground hover:bg-brand/90"
+              : "col-span-3 inline-flex h-10 items-center justify-center rounded-md bg-brand px-3 text-sm font-semibold text-brand-foreground hover:bg-brand/90 md:h-9"
           }
         >
           거래 보기
@@ -66,7 +67,7 @@ export function OwnerActions({
           className={cn(
             stack
               ? "inline-flex h-12 items-center justify-center rounded-md bg-brand text-[0.95rem] font-semibold text-brand-foreground hover:bg-brand/90"
-              : small,
+              : cn(small, "col-span-3 h-10 md:h-9"),
           )}
         >
           지원자 보기 ({applicants}명)
@@ -84,7 +85,7 @@ export function OwnerActions({
       ))}
 
       {asking && (
-        <div role="alertdialog" aria-labelledby={`ask-${projectId}`} className="basis-full rounded-md border border-zinc-900 bg-white p-4 text-left">
+        <div role="alertdialog" aria-labelledby={`ask-${projectId}`} className="col-span-3 basis-full rounded-md border border-zinc-900 bg-white p-4 text-left">
           <p id={`ask-${projectId}`} className="text-[0.95rem] leading-relaxed">
             {CONFIRM[asking].text}
           </p>
@@ -116,7 +117,7 @@ export function OwnerActions({
         </div>
       )}
       {error && (
-        <p role="alert" className="basis-full text-sm text-red-700">
+        <p role="alert" className="col-span-3 basis-full text-sm text-red-700">
           {error}
         </p>
       )}

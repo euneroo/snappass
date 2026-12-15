@@ -7,6 +7,7 @@ import { OutlineBadge } from "@/components/project-bits";
 import { monthDay } from "@/lib/dates";
 import { labelOf, SHOOT_TYPE_OPTIONS, WORK_TYPE_OPTIONS } from "@/lib/labels";
 import { isDemoEdit } from "@/lib/samples";
+import { getMe } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -55,7 +56,7 @@ export default async function UserPage(props: PageProps<"/users/[id]">) {
   const p = await load(id);
   if (!p || !p.role) notFound();
 
-  const supabase = await createClient();
+  const [supabase, me] = await Promise.all([createClient(), getMe()]);
   const { data: reviewData } = await supabase
     .from("reviews")
     .select("id, rating, content, tags, created_at, reviewer:profiles!reviews_reviewer_id_fkey(id, name)")
@@ -155,6 +156,8 @@ export default async function UserPage(props: PageProps<"/users/[id]">) {
         )}
       </dl>
 
+      {p.role === "editor" && <NextStep me={me} profileId={p.id} available={ep?.is_available ?? true} />}
+
       {p.role === "editor" && (
         <section className="mt-10">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -220,5 +223,36 @@ export default async function UserPage(props: PageProps<"/users/[id]">) {
         )}
       </section>
     </PageShell>
+  );
+}
+
+// 편집자 프로필을 본 다음 할 일 (막다른 길 없애기). 작가에게 직접 의뢰하는 기능은 없으므로
+// 프로젝트를 올려 지원을 받는 길로 잇는다 (PRD: 편집자가 지원하고 작가가 고른다)
+function NextStep({ me, profileId, available }: { me: { id: string; role: string | null } | null; profileId: string; available: boolean }) {
+  if (me?.id === profileId) {
+    return (
+      <p className="mt-6 text-sm text-zinc-600">
+        다른 사람에게 보이는 내 프로필이에요.{" "}
+        <Link href="/me" className="font-semibold text-brand underline underline-offset-4">
+          프로필 고치기
+        </Link>
+      </p>
+    );
+  }
+  if (me?.role === "editor") return null;
+  return (
+    <div className="mt-6 flex flex-col gap-3 rounded-md border border-zinc-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-[0.95rem] leading-relaxed text-zinc-800">
+        {available
+          ? "프로젝트를 올리면 이 편집자를 비롯한 편집자들이 보고 지원해요."
+          : "이 편집자는 지금 작업을 쉬고 있어요. 프로젝트를 올리면 다른 편집자들이 지원해요."}
+      </p>
+      <Link
+        href={me ? "/projects/new" : "/login?next=/projects/new"}
+        className="inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-brand px-5 text-[0.95rem] font-semibold text-brand-foreground hover:bg-brand/90"
+      >
+        프로젝트 등록하기
+      </Link>
+    </div>
   );
 }

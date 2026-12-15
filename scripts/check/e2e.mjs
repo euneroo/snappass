@@ -164,7 +164,7 @@ try {
   await e2.goto(`${BASE}/notifications`);
   check("편집자 2: 자동 거절 알림", (await text(e2)).includes("다른 지원자와 진행하게 됐어요"));
   await e1.goto(`${BASE}/me/applications`);
-  check("편집자 1: 계약서 보기 버튼 (조건 그대로 → 계약서)", (await text(e1)).includes("계약서 보기"));
+  check("편집자 1: 계약서 보고 서명하기 버튼 (조건 그대로 → 계약서)", (await text(e1)).includes("계약서 보고 서명하기"));
   await e1.goto(`${BASE}/notifications`);
   check("편집자 1: 수락 알림", (await text(e1)).includes("지원이 수락됐어요. 계약서에 서명해 주세요"));
   await e1.click("button:has-text('모두 읽음')");

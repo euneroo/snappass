@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Notice, PageShell } from "@/components/page-shell";
 import { StatusBadge } from "@/components/project-bits";
 import { requireMe } from "@/lib/auth";
-import { deadlineLabel, monthDay } from "@/lib/dates";
+import { deadlineLabel, monthDay, dueAtOf } from "@/lib/dates";
 import { BUSINESS_TYPE_OPTIONS, labelOf, WORK_TYPE_OPTIONS, type ShownStatus } from "@/lib/labels";
 import { won } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
@@ -70,7 +70,7 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
   const used = (deliveries ?? []).filter((d) => d.revision_requested_at).length;
   const left = Math.max(0, c.revision_limit - used);
   const fee = Math.floor(c.amount * Number(c.fee_rate));
-  const dueAt = paid?.paid_at ? new Date(new Date(paid.paid_at).getTime() + c.work_days * 86400000).toISOString() : null;
+  const dueAt = dueAtOf(paid?.paid_at, c.originals_shared_at, c.work_days);
   const myReview = (reviews ?? []).find((r) => r.reviewer_id === me.id);
   const otherReview = (reviews ?? []).find((r) => r.reviewer_id !== me.id);
   const mySigned = isClient ? c.client_signed_at : c.editor_signed_at;
@@ -114,11 +114,11 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
     // 원본이 오기 전 (규칙 19-1): 작가는 링크를 보내고, 편집자는 기다린다
     todo = isClient ? (
       <>
-        <p className="mb-4 text-[0.95rem]">결제가 끝났어요. 보정할 원본 사진을 드라이브에 올리고 링크를 보내 주세요. 링크가 와야 편집자가 작업을 시작할 수 있어요.</p>
+        <p className="mb-4 text-[0.95rem]">결제가 끝났어요. 보정할 원본 사진을 드라이브에 올리고 링크를 보내 주세요. 링크가 와야 편집자가 작업을 시작하고, 납기도 링크를 보낸 날부터 {c.work_days}일로 세요.</p>
         <OriginalsForm contractId={id} />
       </>
     ) : (
-      <p className="text-[0.95rem]">결제가 끝났어요. 작가가 원본 사진 링크를 보내면 알림이 가요. 링크가 오면 작업을 시작해 주세요.</p>
+      <p className="text-[0.95rem]">결제가 끝났어요. 작가가 원본 사진 링크를 보내면 알림이 가요. 링크가 온 날부터 납기 {c.work_days}일을 세요.</p>
     );
   } else if (projectStatus === "working") {
     todo = isEditor ? (
@@ -164,7 +164,7 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
         <StatusBadge status={badge} />
         <h1 className="mt-3 text-[1.6rem] leading-snug font-bold tracking-[-0.03em]">{s.project.title}</h1>
         <p className="mt-2 text-sm text-zinc-600 tabular-nums">
-          {s.client.studio_name ?? s.client.name} ↔ {s.editor.name} · {won(c.amount)} · 결제 후 {c.work_days}일 · 수정 {c.revision_limit}회
+          {s.client.studio_name ?? s.client.name} ↔ {s.editor.name} · {won(c.amount)} · 납기 {c.work_days}일 · 수정 {c.revision_limit}회
         </p>
         {!cancelled && (
           <ol className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="거래 단계">
@@ -271,7 +271,10 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
             {won(c.amount)} <span className="text-zinc-600">(편집자 정산 {won(c.amount - fee)}, 수수료 10% {won(fee)})</span>
           </dd>
           <dt className="text-zinc-600">납기</dt>
-          <dd>결제가 끝난 날부터 {c.work_days}일{dueAt && ` (${monthDay(dueAt)}까지)`}</dd>
+          <dd>
+            결제일과 원본 링크를 받은 날 중 늦은 날부터 {c.work_days}일
+            {dueAt ? ` (${monthDay(dueAt)}까지)` : paid ? " (원본 링크를 받으면 정해져요)" : ""}
+          </dd>
           <dt className="text-zinc-600">수정</dt>
           <dd>{c.revision_limit}회까지</dd>
           <dt className="text-zinc-600">포트폴리오</dt>

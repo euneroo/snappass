@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { ShownStatus } from "@/lib/labels";
 import type { WorkInput } from "@/lib/money";
@@ -145,7 +146,8 @@ export async function listProjects(query: ListQuery) {
 
 // ---------- 상세 ----------
 
-export async function getProject(id: string) {
+// 상세 화면과 탭 제목(generateMetadata)이 같은 요청에서 한 번만 읽도록 cache로 감싼다
+export const getProject = cache(async (id: string) => {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
   const { data } = await supabase
@@ -158,7 +160,7 @@ export async function getProject(id: string) {
     client: { id: string; name: string; client_profiles: { studio_name: string } | null } | null;
   };
   return sortWorks(row);
-}
+});
 
 // ---------- 추천 (규칙 0-1) ----------
 // 모집 중(시작일 지남, 마감일 전, 숨김 아님) 중 같은 촬영 종류 + 작업이 하나 이상 겹치는 것, 마감임박순 최대 4개.
