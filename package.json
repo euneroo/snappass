@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:db": "node supabase/tests/db-scenario.mjs",
     "seed:accounts": "node --env-file=.env.local scripts/seed-accounts.mjs",
-    "seed:samples": "node --env-file=.env.local scripts/seed-samples.mjs"
+    "seed:samples": "node --env-file=.env.local scripts/seed-samples.mjs",
+    "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

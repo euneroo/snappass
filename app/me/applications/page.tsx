@@ -112,7 +112,7 @@ export default async function MyApplicationsPage(props: PageProps<"/me/applicati
                       <p className="mt-4 rounded-md bg-[#f7f7f6] px-4 py-3 text-[0.95rem] tabular-nums">
                         작가가 조건을 바꿔 수락했어요.{" "}
                         <strong>
-                          {won(a.offered_amount ?? 0)} · 결제 후 {a.offered_days}일
+                          {won(a.offered_amount ?? 0)} · 원본 받은 뒤 {a.offered_days}일
                         </strong>
                         <span className="text-zinc-600"> (내 희망 {won(a.proposed_amount)} · {a.proposed_days}일)</span>
                       </p>

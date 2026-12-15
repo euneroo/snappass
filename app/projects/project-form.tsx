@@ -279,7 +279,7 @@ export function ProjectForm({
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2">
-          <Field label="작업일 (결제 후 며칠)" htmlFor="work_days" hint="기본값은 표준 작업일">
+          <Field label="작업일 (원본 받은 뒤 며칠)" htmlFor="work_days" hint="기본값은 표준 작업일">
             <input
               id="work_days"
               name="work_days"

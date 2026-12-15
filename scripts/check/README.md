@@ -5,7 +5,7 @@ Claude가 배포 주소·로컬을 점검할 때 쓴 스크립트다. 앱 코드
 - `e2e.mjs`: 모집·지원 흐름 (40개 안팎)
 - `deal.mjs`: 서명·결제·납품·수정·승인·리뷰 (34개)
 - `compare.mjs`: 보정 비교·보정본 올리기·AI 견적 (24개). editor1의 본식 시연용 보정본을 시험 사진으로 바꾸므로 끝나면 `npm run seed:samples`로 되돌린다
-- `cleanup2.mjs`: 테스트 계정(`*@snappass.test`)의 점검 데이터 정리. "점검용 실제 결제", "점검용 배포 결제창"은 남긴다
+- `cleanup2.mjs`: 제목이 "점검용"으로 시작하는 점검 데이터만 정리한다. 시연 데이터(`npm run seed:demo`)는 건드리지 않는다. 예전 "점검용 실제 결제"·"점검용 배포 결제창"은 2026-12-15 시연 데이터로 이름을 바꿨다
 - `audit2.mjs`: 주요 화면 20곳을 컴퓨터·휴대폰 크기로 캡처 (`audit2/` 폴더에 저장)
 
 실행: `BASE=http://localhost:3000 node --env-file=.env.local scripts/check/e2e.mjs`

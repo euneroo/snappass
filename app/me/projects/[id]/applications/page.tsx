@@ -84,7 +84,7 @@ export default async function ApplicationsPage(props: PageProps<"/me/projects/[i
       <PageTitle eyebrow="지원자 관리" title={project.title} />
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-zinc-600 tabular-nums">
         <StatusBadge status={status} />
-        공개 예산 {won(project.budget)} · 작업일 결제 후 {project.work_days}일 · 지원자 {apps.length}명
+        공개 예산 {won(project.budget)} · 작업일 원본 받은 뒤 {project.work_days}일 · 지원자 {apps.length}명
       </div>
 
       {canDecide && apps.some((a) => a.status === "pending") && (
@@ -139,7 +139,7 @@ export default async function ApplicationsPage(props: PageProps<"/me/projects/[i
                     </div>
                     <div className="text-right tabular-nums">
                       <p className="text-lg font-bold">{won(a.proposed_amount)}</p>
-                      <p className="text-sm text-zinc-600">결제 후 {a.proposed_days}일 · {monthDay(a.created_at)} 지원</p>
+                      <p className="text-sm text-zinc-600">원본 받은 뒤 {a.proposed_days}일 · {monthDay(a.created_at)} 지원</p>
                     </div>
                   </div>
 
@@ -155,7 +155,7 @@ export default async function ApplicationsPage(props: PageProps<"/me/projects/[i
                   )}
                   {a.status === "accepted" && a.offered_amount != null && (
                     <p className="mt-3 text-sm text-zinc-700 tabular-nums">
-                      합의 조건 {won(a.offered_amount)} · 결제 후 {a.offered_days}일
+                      합의 조건 {won(a.offered_amount)} · 원본 받은 뒤 {a.offered_days}일
                     </p>
                   )}
 

@@ -54,7 +54,10 @@ export function LandingView({
             fill
             preload
             fetchPriority="high"
-            sizes="100vw"
+            // 화면 높이를 꽉 채우는 가로 사진(약 2:1)이라 세로 화면에서는 폭이 화면 높이의 약 2배로 그려진다.
+            // 100vw로 두면 휴대폰이 작은 파일을 받아 크게 늘려 흐려진다
+            sizes="(orientation: portrait) 200vh, 100vw"
+            quality={90}
             className="-z-10 object-cover object-[52%_50%] sm:object-[60%_50%]"
           />
           <SiteHeader viewer="guest" overlay />
@@ -121,7 +124,7 @@ export function LandingView({
               {WORRIES.map((w) => (
                 <li key={w.q} className="flex flex-col gap-4">
                   <div className="relative aspect-[3/2] overflow-hidden rounded-xl">
-                    <Image src={w.photo} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover object-[50%_35%]" />
+                    <Image src={w.photo} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" quality={90} className="object-cover object-[50%_35%]" />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <h3 className="text-[1.1rem] font-medium text-ink">{w.q}</h3>

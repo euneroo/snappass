@@ -116,7 +116,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[id]">) {
               )}
             </dl>
             <dl className="mt-4 flex flex-col gap-2 border-t border-zinc-200 pt-4 text-[0.95rem]">
-              <Row k="작업일" v={`결제 후 ${project.work_days}일`} />
+              <Row k="작업일" v={`원본 받은 뒤 ${project.work_days}일`} />
               <Row k="수정" v={`${project.revision_limit}회까지`} />
               <Row k="마감" v={deadlineLabel(project.recruit_end_at)} />
               <Row k="지원자" v={`${applicants}명`} />

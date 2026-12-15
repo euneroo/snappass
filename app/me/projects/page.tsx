@@ -112,7 +112,13 @@ export default async function MyProjectsPage(props: PageProps<"/me/projects">) {
                   </div>
                   {/* 조각마다 줄바꿈하지 않게 묶어서, 좁은 화면에서는 조각 사이에서만 줄이 바뀐다 */}
                   <p className="flex flex-wrap gap-x-1.5 text-sm text-zinc-600 tabular-nums">
-                    {[worksSummary(p.works), won(p.budget), `지원자 ${p.applicants}명`, deadlineLabel(p.recruit_end_at)].map((t, i, all) => (
+                    {[
+                      worksSummary(p.works),
+                      won(p.budget),
+                      `지원자 ${p.applicants}명`,
+                      // 모집 마감일은 모집 단계에서만. 거래가 시작된 줄은 거래 화면에서 납기를 본다
+                      ...(["upcoming", "recruiting", "closed"].includes(p.shown) ? [deadlineLabel(p.recruit_end_at)] : []),
+                    ].map((t, i, all) => (
                       <span key={i} className="whitespace-nowrap">
                         {t}
                         {i < all.length - 1 && <span className="ml-1.5 text-zinc-400">·</span>}

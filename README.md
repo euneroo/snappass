@@ -81,6 +81,7 @@ npm run dev                  # http://localhost:3000
 ```bash
 npm run seed:accounts   # 테스트 계정 4개와 예시 프로젝트 (SUPABASE_SECRET_KEY, SEED_PASSWORD 필요)
 npm run seed:samples    # 표준 원본 4장(AI 가상 인물, 뒷모습)과 편집자 3명의 시연용 보정본 (AI_GATEWAY_API_KEY 필요)
+npm run seed:demo       # 시연 데이터: 작가 2번째 계정, 모집 프로젝트, 완료 거래 3건과 리뷰, 지원자 3명, 진행 중 거래 2건
 ```
 
 - `seed:samples`는 만든 원본을 `.seed-cache/`에 두고 다시 씁니다. 두 번째부터는 AI를 부르지 않습니다.
@@ -97,11 +98,12 @@ Supabase 없이 PGlite(브라우저·Node용 Postgres)에서 마이그레이션�
 
 ## 테스트 계정
 
-`npm run seed:accounts`로 만듭니다. 비밀번호는 `SEED_PASSWORD`에 넣은 값입니다.
+`npm run seed:accounts`로 만들고, `client2`는 `npm run seed:demo`가 만듭니다. 비밀번호는 `SEED_PASSWORD`에 넣은 값입니다.
 
 | 이메일 | 역할 | 이름 | 특징 |
 |---|---|---|---|
-| `client1@snappass.test` | 작가 | 김작가 | 예시 프로젝트 등록자 |
+| `client1@snappass.test` | 작가 | 김작가 | 예시 프로젝트 등록자. "본식 스냅 인물보정 120장"에 지원자 3명(시연: 비교 후 수락), 작업 중·검토 중 거래 1건씩 |
+| `client2@snappass.test` | 작가 | 정작가 | 한결스튜디오. 모집 중·모집 예정 프로젝트, 완료 거래 2건 |
 | `editor1@snappass.test` | 편집자 | 이편집 | 자연스러운 톤 |
 | `editor2@snappass.test` | 편집자 | 박편집 | 화사한·따뜻한 톤 |
 | `editor3@snappass.test` | 편집자 | 최편집 | 필름톤, 릴스 작업 |

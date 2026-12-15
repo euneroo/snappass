@@ -137,7 +137,7 @@ function ApplyForm({
       )}
 
       <label className="flex flex-col gap-2 text-sm font-medium">
-        작업일 제안 <span className="text-xs font-normal text-zinc-500">선택. 비우면 결제 후 {project.work_days}일</span>
+        작업일 제안 <span className="text-xs font-normal text-zinc-500">선택. 비우면 원본 받은 뒤 {project.work_days}일</span>
         <input name="days" inputMode="numeric" placeholder={String(project.work_days)} className={`${field} h-11 tabular-nums`} />
       </label>
 

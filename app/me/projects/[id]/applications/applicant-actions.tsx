@@ -95,7 +95,7 @@ export function ApplicantActions({
           )}
         </label>
         <label className="flex flex-col gap-2 text-sm font-medium">
-          작업일 (결제 후)
+          작업일 (원본 받은 뒤)
           <input inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, ""))} className={field} />
         </label>
       </div>
