@@ -81,12 +81,12 @@ export async function getEditTiles(samplePhotoId: string, editorIds?: string[]):
   }));
 }
 
-// 얼굴 확대 위치와 배율. 원본마다 얼굴 위치가 달라 원본별로 정한다.
-// x, y는 얼굴 중심의 가로·세로 위치(%). 확대해도 이 점은 제자리에 있다.
+// 디테일 확대 위치와 배율. 원본마다 보정 차이가 잘 보이는 곳(신부의 등·어깨 피부, 머리카락, 드레스)이 달라 원본별로 정한다.
+// x, y는 확대할 곳의 가로·세로 위치(%). 확대해도 이 점은 제자리에 있다.
 // 보정본은 원본과 같은 비율로 올리므로, 같은 값을 쓰면 모든 보정본이 같은 곳을 같은 배율로 보여준다 (CMP-04)
-export const FACE_FOCUS: Record<ShootType, { x: number; y: number; scale: number }> = {
-  ceremony: { x: 50, y: 36, scale: 2.4 },
-  outdoor: { x: 38, y: 35, scale: 2.4 },
-  iphone: { x: 45, y: 16, scale: 4 }, // 전신 사진이라 얼굴이 작다
-  studio: { x: 60, y: 33, scale: 1.7 }, // 두 사람 얼굴이 함께 들어오게
+export const DETAIL_FOCUS: Record<ShootType, { x: number; y: number; scale: number }> = {
+  ceremony: { x: 30, y: 48, scale: 2.2 }, // 신부의 등과 베일
+  outdoor: { x: 36, y: 38, scale: 2.6 }, // 머리카락과 드레스 등선 (전신이라 더 크게)
+  iphone: { x: 32, y: 14, scale: 2.6 }, // 어깨와 등 피부
+  studio: { x: 30, y: 42, scale: 2 }, // 등 피부와 머리 장식
 };

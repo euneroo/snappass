@@ -17,7 +17,7 @@ export function LighttablePreview() {
           ))}
         </ul>
         <span>
-          <span className="font-semibold underline underline-offset-4">전체</span> · 얼굴 확대
+          <span className="font-semibold underline underline-offset-4">전체</span> · 디테일 확대
         </span>
       </div>
 

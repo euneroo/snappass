@@ -1,7 +1,7 @@
 // 표준 원본 4장과 시연용 보정본을 만든다 (CMP-01, CMP-06, PRD 결정 기록 2026-12-12).
 // 실행: npm run seed:samples   (먼저 npm run seed:accounts)
 //
-// 1) 표준 원본: AI Gateway 이미지 모델로 "가상 인물" 사진을 만든다. 실존 인물이 아니다.
+// 1) 표준 원본: AI Gateway 이미지 모델로 "가상 인물" 사진을 만든다. 실존 인물이 아니고, 얼굴이 드러나지 않는 구도다.
 //    - 미리보기(긴 변 1000px)는 public/samples/에 둔다 (작은 시연용 이미지)
 //    - 고화질 원본(긴 변 2000px)은 저장소에 넣지 않고 Supabase Storage samples 버킷에 올린다
 //    - 한 번 만든 사진은 .seed-cache/에 두고 다시 쓴다 (git 제외). 새로 만들려면 그 폴더를 지운다
@@ -22,13 +22,14 @@ const CACHE = ".seed-cache";
 mkdirSync(CACHE, { recursive: true });
 mkdirSync("public/samples", { recursive: true });
 
-// 보정 전 원본처럼 보이도록: 피부 결과 잡티가 보이고, 노출·색이 조금 덜 다듬어진 사진
-const RAW = "unretouched RAW camera photo straight out of camera, natural visible skin texture with pores, small blemishes and slight redness, mild under-eye shadows, slightly flat colors, no makeup filter, no beauty retouching, photorealistic, 4:5 vertical, single subject centered, face clearly visible in upper third";
+// 보정 전 원본처럼 보이도록: 피부 결, 잔머리, 드레스 주름이 보이고 노출·색이 조금 덜 다듬어진 사진.
+// 얼굴이 드러나지 않는 구도(뒷모습, 멀리서 찍은 전신)로 만든다. 가상 인물이어도 닮은 사람이 도용으로 오해하지 않게 (PRD 결정 기록 2026-12-14)
+const RAW = "unretouched RAW camera photo straight out of camera, visible natural skin texture on shoulders and back with small blemishes and slight redness, flyaway stray hairs, visible fabric wrinkles and creases, slightly flat colors, no beauty retouching, photorealistic, 4:5 vertical. IMPORTANT: no faces visible at all, the people are seen from behind and turned fully away from the camera, no profile view";
 const PROMPTS = {
-  ceremony: `Korean bride in her late 20s in a white wedding dress and veil, indoor wedding hall with warm tungsten lighting, waist-up portrait looking at camera, gentle smile. ${RAW}`,
-  outdoor: `Korean bride in her early 30s in a simple white dress, outdoor park in late afternoon sunlight with slight backlight, waist-up portrait, hair moving in wind. ${RAW}`,
-  iphone: `casual smartphone snapshot of a Korean bride in her late 20s in a short white dress on a city street, daylight, slightly soft focus, waist-up, candid. ${RAW}`,
-  studio: `Korean groom and bride in their early 30s, studio wedding portrait with plain light gray backdrop and softbox lighting, chest-up, both looking at camera. ${RAW}`,
+  ceremony: `Korean bride and groom seen from behind standing at the altar of an indoor wedding hall, warm tungsten lighting, bride in an open-back white wedding dress with a long sheer veil and a low bun, groom in a black tuxedo beside her, framed from behind at waist-up so the bride's bare back and shoulders are large in the frame. ${RAW}`,
+  outdoor: `Korean bride and groom walking away from the camera hand in hand on a grassy field at golden hour with slight backlight, full-length shot from behind, bride in a white dress with a long train and loose wavy hair moving in the wind, groom in a beige suit. ${RAW}`,
+  iphone: `casual smartphone snapshot of a Korean bride and groom from behind on a city crosswalk in daylight, full-length, bride in a short white off-shoulder dress, groom in a light gray suit, slightly soft focus, candid, ordinary phone camera look. ${RAW}`,
+  studio: `studio wedding portrait of a Korean bride and groom seen from behind, standing in front of a plain light gray backdrop with softbox lighting, bride in an open-back white satin dress with an elegant low bun and a pearl hair pin, groom in a navy suit beside her, framed from the hips up. ${RAW}`,
 };
 
 async function makeOriginal(type) {

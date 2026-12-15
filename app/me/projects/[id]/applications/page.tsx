@@ -11,7 +11,7 @@ import { won } from "@/lib/money";
 import { getProject, ownerStatus } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/server";
 import { Lighttable } from "@/components/compare/lighttable";
-import { FACE_FOCUS, getEditTiles, getSamplePhotos } from "@/lib/samples";
+import { DETAIL_FOCUS, getEditTiles, getSamplePhotos } from "@/lib/samples";
 import { ApplicantActions } from "./applicant-actions";
 
 export const metadata: Metadata = { title: "지원자 관리 · 스냅패스" };
@@ -101,7 +101,7 @@ export default async function ApplicationsPage(props: PageProps<"/me/projects/[i
           <Lighttable
             original={{ url: photo.preview_url, title: photo.title }}
             tiles={tiles}
-            focus={FACE_FOCUS[photo.shoot_type]}
+            focus={DETAIL_FOCUS[photo.shoot_type]}
             emptyText="지원자 중 이 촬영 종류의 보정본을 올린 사람이 아직 없어요."
             caption={`지원자 ${compareIds.length}명 중 ${tiles.length}명이 이 원본의 보정본을 올렸어요. 이름을 누르면 공개 프로필을 봐요.`}
           />

@@ -5,7 +5,7 @@ import { EmptyState, PageShell, PageTitle } from "@/components/page-shell";
 import { Avatar } from "@/components/avatar";
 import { OutlineBadge } from "@/components/project-bits";
 import { labelOf, SHOOT_TYPE_OPTIONS, WORK_TYPE_OPTIONS, type ShootType } from "@/lib/labels";
-import { averageRatings, FACE_FOCUS, getEditTiles, getSamplePhotos } from "@/lib/samples";
+import { averageRatings, DETAIL_FOCUS, getEditTiles, getSamplePhotos } from "@/lib/samples";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +49,7 @@ export default async function EditorsPage(props: PageProps<"/editors">) {
     <PageShell>
       <PageTitle eyebrow="편집자" title="같은 원본, 편집자마다 다른 보정">
         <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-zinc-600">
-          모든 편집자가 같은 표준 원본을 보정했어요. 촬영 종류를 고르고, 얼굴 확대로 피부와 얼굴선 처리를 비교해 보세요.
+          모든 편집자가 같은 표준 원본을 보정했어요. 촬영 종류를 고르고, 디테일 확대로 피부결, 머리카락, 드레스 처리를 비교해 보세요.
         </p>
       </PageTitle>
 
@@ -58,7 +58,7 @@ export default async function EditorsPage(props: PageProps<"/editors">) {
           <Lighttable
             original={{ url: photo.preview_url, title: photo.title }}
             tiles={tiles}
-            focus={FACE_FOCUS[photo.shoot_type]}
+            focus={DETAIL_FOCUS[photo.shoot_type]}
             tabs={
               <nav aria-label="촬영 종류">
                 <ul className="flex flex-wrap gap-x-4 gap-y-1">
@@ -82,7 +82,7 @@ export default async function EditorsPage(props: PageProps<"/editors">) {
             }
             caption={
               <>
-                표준 원본은 AI로 만든 가상 인물 사진이에요. 실존 인물이 아니에요. &quot;시연용 예시&quot; 표시가 있는 보정본은 시연을 위해 만든
+                표준 원본은 AI로 만든 가상 인물 사진이에요. 실존 인물이 아니고, 얼굴이 나오지 않게 만들었어요. &quot;시연용 예시&quot; 표시가 있는 보정본은 시연을 위해 만든
                 예시예요.{" "}
                 <a href={photo.original_url} download className="underline underline-offset-4">
                   고화질 원본 내려받기

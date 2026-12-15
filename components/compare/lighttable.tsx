@@ -5,7 +5,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 // 보정 비교 작업면 (CMP-03~06). /editors, 지원자 관리, 공개 프로필에서 같이 쓴다.
-// 모든 칸은 같은 비율(4:5)이고, 얼굴 확대는 같은 기준점·배율을 모든 칸에 똑같이 적용한다.
+// 모든 칸은 같은 비율(4:5)이고, 디테일 확대는 같은 기준점·배율을 모든 칸에 똑같이 적용한다.
 
 export type LighttableTile = {
   editorId: string;
@@ -47,7 +47,7 @@ export function Lighttable({
         <div role="group" aria-label="보기 방식" className="flex rounded-md bg-white/10 p-0.5">
           {[
             { v: false, label: "전체" },
-            { v: true, label: "얼굴 확대" },
+            { v: true, label: "디테일 확대" },
           ].map((o) => (
             <button
               key={o.label}
@@ -109,8 +109,10 @@ function Photo({ url, alt, face, focus }: { url: string; alt: string; face: bool
   return (
     <div className="aspect-[4/5] overflow-hidden rounded-[3px] bg-white/10">
       {/* 비교 칸마다 같은 위치·배율로 확대해야 해서 next/image 대신 img와 CSS 변환을 쓴다 */}
+      {/* 촬영 종류를 바꾸면 주소가 바뀐다. key로 새 img를 만들어 이전 사진이 남아 보이지 않게 한다 */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        key={url}
         src={url}
         alt={alt}
         loading="lazy"

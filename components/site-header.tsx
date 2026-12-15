@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { Viewer } from "@/components/home/sample";
@@ -25,19 +26,27 @@ const MENUS: Record<Viewer, { href: string; label: string }[]> = {
 export function SiteHeader({
   viewer,
   unread = 0,
+  overlay = false,
 }: {
   viewer: Viewer;
   unread?: number;
+  overlay?: boolean; // 랜딩 첫 화면: 사진 위에 투명하게 뜬다
 }) {
   return (
-    <header className="border-b border-zinc-200 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-5 py-3 md:px-8">
-        <Link href="/" className="flex items-baseline gap-2 py-2">
-          <span className="text-[1.05rem] font-extrabold tracking-[-0.02em]">SNAP PASS</span>
-          <span className="text-sm text-zinc-500">스냅패스</span>
+    <header className={overlay ? "absolute inset-x-0 top-0 z-10 bg-transparent" : "border-b border-zinc-200 bg-white"}>
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 md:gap-x-8 md:px-8">
+        <Link href="/" className="flex items-center py-1.5">
+          <Image src="/brand/logo.png" alt="snap pass 스냅패스 홈" width={739} height={522} className="h-9 w-auto" />
         </Link>
 
-        <nav aria-label="주 메뉴" className="order-3 -mx-1 w-full overflow-x-auto md:order-none md:mx-0 md:w-auto md:flex-1">
+        <nav
+          aria-label="주 메뉴"
+          className={cn(
+            "min-w-0",
+            // 메뉴가 둘이면(로그인 전) 휴대폰에서도 로고 옆 한 줄에 둔다
+            MENUS[viewer].length <= 2 ? "flex-1" : "order-3 -mx-1 w-full overflow-x-auto md:order-none md:mx-0 md:w-auto md:flex-1",
+          )}
+        >
           <ul className="flex gap-1 whitespace-nowrap">
             {MENUS[viewer].map((m) => (
               <li key={m.href}>
