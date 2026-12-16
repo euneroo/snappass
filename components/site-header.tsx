@@ -31,14 +31,12 @@ const itemClass =
 export function SiteHeader({
   viewer,
   unread = 0,
-  overlay = false,
 }: {
   viewer: Viewer;
   unread?: number;
-  overlay?: boolean; // 랜딩 첫 화면: 사진 위에 투명하게 뜬다
 }) {
   return (
-    <header className={overlay ? "absolute inset-x-0 top-0 z-10 bg-transparent" : "border-b border-zinc-200 bg-white"}>
+    <header className="border-b border-zinc-200 bg-white">
       <div className="mx-auto flex max-w-6xl items-center gap-x-4 px-5 py-3 md:gap-x-8 md:px-8">
         <Link href="/" className="flex min-h-11 shrink-0 items-center">
           <BrandLogo />
