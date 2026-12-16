@@ -63,10 +63,10 @@ export function LandingView({
 
         {/* 표준 원본 보정 비교 (차별화 1): 설명 대신 실제 데이터로 */}
         <section aria-labelledby="compare-heading" className="bg-[#f4f4f4]">
-          <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 lg:py-24">
+          <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 lg:py-28">
             <SectionHead id="compare-heading" title="표준 원본 보정 비교" link={{ href: "/editors", label: "촬영 종류별로 더 보기" }} />
             {compare && compare.tiles.length > 0 && (
-              <div className="mt-8">
+              <div className="mt-10">
                 <Lighttable
                   original={compare.original}
                   tiles={compare.tiles.slice(0, 3)}
@@ -81,9 +81,9 @@ export function LandingView({
 
         {/* 거래 순서 (차별화 2·3은 1단계 AI 견적, 4단계 사진 계약서) */}
         <section aria-labelledby="flow-heading">
-          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-14 lg:py-24">
-            <SectionHead id="flow-heading" title="거래 순서" className="self-start">
-              <p className="text-[0.95rem] leading-relaxed text-[#393c41]">결제한 돈은 작가가 결과물을 승인할 때까지 플랫폼이 보관해요.</p>
+          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16 lg:py-28">
+            <SectionHead id="flow-heading" title="거래 순서" className="self-start lg:sticky lg:top-10">
+              <p className="max-w-[22rem] text-[0.9375rem] leading-[1.7] text-[#393c41]">결제한 돈은 작가가 결과물을 승인할 때까지 플랫폼이 보관해요.</p>
             </SectionHead>
             <FlowList />
           </div>
@@ -91,9 +91,9 @@ export function LandingView({
 
         {/* 모집 중인 프로젝트와 검색 (SRCH-01) */}
         <section aria-labelledby="projects-heading" className="bg-[#f4f4f4]">
-          <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 lg:py-24">
+          <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 lg:py-28">
             <SectionHead id="projects-heading" title="모집 중인 프로젝트" link={{ href: "/projects", label: "전체 보기" }} />
-            <div className="mt-8">
+            <div className="mt-10">
               <SearchBlock />
             </div>
             <ProjectCards projects={projects} viewer="guest" />
