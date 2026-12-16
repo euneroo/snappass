@@ -131,12 +131,12 @@ export default async function UserPage(props: PageProps<"/users/[id]">) {
           {edits.length === 0 ? (
             <p className="mt-4 border-y border-zinc-200 py-8 text-[0.95rem] text-zinc-600">아직 올린 보정본이 없어요.</p>
           ) : (
-            <ul className="mt-4 grid grid-cols-2 gap-1 rounded-md bg-lighttable p-1 sm:grid-cols-4">
+            <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {edits.map((e) => (
                 <li key={e.image_url}>
                   <Link
                     href={`/editors?type=${e.sample?.shoot_type ?? ""}`}
-                    className="group relative block aspect-[4/5] overflow-hidden rounded-[3px] bg-white/10 text-white"
+                    className="group relative block aspect-[4/5] overflow-hidden rounded-[3px] bg-zinc-100 text-white"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img

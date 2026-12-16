@@ -116,8 +116,8 @@
   --status-done-foreground: #7c3aed;
   --status-closed: #e4e4e7;
   --status-closed-foreground: #a1a1aa;
-  /* 보정 비교 작업면: 주변 색이 보정 색감 판단을 흐리지 않도록 무채색 중간 회색 */
-  --lighttable: #6e6e6e;
+  /* 보정 비교 작업면: 2026-12-17 사용자 요청으로 회색(#6e6e6e)에서 흰색으로. 판은 옅은 테두리로 구분한다 */
+  --lighttable: #ffffff;
   /* 종이색: 로고 파일의 바탕색 (2026-12-14) */
   --paper: #f5f4f0;
   /* 먹색: 제목과 주 버튼 (랜딩, Tesla DESIGN.md의 Carbon Dark를 빌려 옴) */

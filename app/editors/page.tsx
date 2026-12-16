@@ -67,7 +67,7 @@ export default async function EditorsPage(props: PageProps<"/editors">) {
                         aria-current={p.shoot_type === type ? "page" : undefined}
                         className={cn(
                           "inline-flex min-h-9 items-center border-b-2 pb-0.5",
-                          p.shoot_type === type ? "border-white font-semibold" : "border-transparent text-white/80 hover:text-white",
+                          p.shoot_type === type ? "border-ink font-semibold" : "border-transparent text-zinc-600 hover:text-ink",
                         )}
                       >
                         {labelOf(SHOOT_TYPE_OPTIONS, p.shoot_type)}

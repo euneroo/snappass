@@ -5,6 +5,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 // 보정 비교 작업면 (CMP-03~06). /editors, 지원자 관리, 공개 프로필에서 같이 쓴다.
+// 2026-12-17: 회색 작업면을 흰 바탕 + 옅은 테두리로 (사용자 요청). 글씨는 먹색·회색
 // 모든 칸은 같은 비율(4:5)이고, 디테일 확대는 같은 기준점·배율을 모든 칸에 똑같이 적용한다.
 
 export type LighttableTile = {
@@ -41,10 +42,10 @@ export function Lighttable({
   const [face, setFace] = useState(false);
 
   return (
-    <figure className="m-0 rounded-md bg-lighttable p-4 text-white sm:p-5">
+    <figure className="m-0 rounded-md border border-zinc-200 bg-lighttable p-4 text-ink sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <div>{tabs}</div>
-        <div role="group" aria-label="보기 방식" className="flex rounded-md bg-white/10 p-0.5">
+        <div role="group" aria-label="보기 방식" className="flex rounded-md bg-zinc-100 p-0.5">
           {[
             { v: false, label: "전체" },
             { v: true, label: "디테일 확대" },
@@ -56,7 +57,7 @@ export function Lighttable({
               onClick={() => setFace(o.v)}
               className={cn(
                 "min-h-9 rounded-[5px] px-3 text-sm",
-                face === o.v ? "bg-white font-semibold text-zinc-950" : "text-white/85 hover:text-white",
+                face === o.v ? "bg-ink font-semibold text-white" : "text-zinc-600 hover:text-ink",
               )}
             >
               {o.label}
@@ -71,7 +72,7 @@ export function Lighttable({
             <Photo url={original.url} alt={`${original.title} (보정 전)`} face={face} focus={focus} />
             <div className="flex flex-col gap-0.5">
               <span className="text-sm font-semibold">원본</span>
-              <span className="text-xs text-white/75">보정하기 전</span>
+              <span className="text-xs text-zinc-600">보정하기 전</span>
             </div>
           </li>
         )}
@@ -89,9 +90,9 @@ export function Lighttable({
               <Link href={`/users/${t.editorId}`} className="text-sm font-semibold hover:underline hover:underline-offset-4">
                 {t.name}
               </Link>
-              {t.tags.length > 0 && <span className="text-xs text-white/75">{t.tags.slice(0, 3).join(" · ")}</span>}
+              {t.tags.length > 0 && <span className="text-xs text-zinc-600">{t.tags.slice(0, 3).join(" · ")}</span>}
               {/* 좁은 칸(홈)에서는 가격과 별점 사이에서만 줄이 바뀐다 */}
-              <span className="flex flex-wrap gap-x-1.5 text-xs text-white tabular-nums">
+              <span className="flex flex-wrap gap-x-1.5 text-xs text-zinc-700 tabular-nums">
                 <span className="whitespace-nowrap">
                   {t.photoPrice ? `장당 ${t.photoPrice.toLocaleString("ko-KR")}원부터` : "단가 미입력"}
                 </span>
@@ -102,15 +103,15 @@ export function Lighttable({
         ))}
       </ul>
 
-      {tiles.length === 0 && <p className="mt-4 text-sm text-white/80">{emptyText}</p>}
-      {caption && <figcaption className="mt-4 text-xs leading-relaxed text-white/80">{caption}</figcaption>}
+      {tiles.length === 0 && <p className="mt-4 text-sm text-zinc-600">{emptyText}</p>}
+      {caption && <figcaption className="mt-4 text-xs leading-relaxed text-zinc-600">{caption}</figcaption>}
     </figure>
   );
 }
 
 function Photo({ url, alt, face, focus }: { url: string; alt: string; face: boolean; focus: Focus }) {
   return (
-    <div className="aspect-[4/5] overflow-hidden rounded-[3px] bg-white/10">
+    <div className="aspect-[4/5] overflow-hidden rounded-[3px] bg-zinc-100">
       {/* 비교 칸마다 같은 위치·배율로 확대해야 해서 next/image 대신 img와 CSS 변환을 쓴다 */}
       {/* 촬영 종류를 바꾸면 주소가 바뀐다. key로 새 img를 만들어 이전 사진이 남아 보이지 않게 한다 */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

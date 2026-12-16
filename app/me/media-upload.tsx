@@ -138,10 +138,10 @@ function SampleSlotCard({ userId, slot }: { userId: string; slot: SampleSlot }) 
           원본 내려받기
         </a>
       </div>
-      <div className="grid grid-cols-2 gap-2 rounded-[3px] bg-lighttable p-2">
+      <div className="grid grid-cols-2 gap-2">
         <Thumb url={slot.previewUrl} label="원본" />
         {slot.myEditUrl ? <Thumb url={slot.myEditUrl} label="내 보정본" /> : (
-          <div className="flex aspect-[4/5] items-center justify-center rounded-[3px] border border-dashed border-white/30 text-xs text-white/70">
+          <div className="flex aspect-[4/5] items-center justify-center rounded-[3px] border border-dashed border-zinc-300 text-xs text-zinc-500">
             아직 없음
           </div>
         )}
@@ -188,7 +188,7 @@ function Thumb({ url, label }: { url: string; label: string }) {
     <figure className="m-0 flex flex-col gap-1">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={url} alt={label} className="aspect-[4/5] w-full rounded-[3px] object-cover" loading="lazy" />
-      <figcaption className="text-xs text-white/80">{label}</figcaption>
+      <figcaption className="text-xs text-zinc-600">{label}</figcaption>
     </figure>
   );
 }
