@@ -28,6 +28,16 @@ const SCENES = {
       <polygon points="0,330 960,330 960,700 600,690 560,725 0,725"/>
       <polygon points="935,705 960,705 960,1045 845,1045 845,895 925,885"/>`,
   },
+  // 야외 정원 (2026-12-17 사용자 요청: 강당 같은 실내와 바닥 전선이 어색함). mask는 고른 원본을 보고 정한다
+  garden: {
+    source:
+      "Full-length outdoor wedding photo of a Korean bride standing on a green lawn in a garden wedding venue, seen from behind, her head turned away so absolutely no face is visible, wearing a white satin A-line wedding dress with a long train spread on the grass and a long sheer tulle veil from a low bun. Soft late-afternoon sunlight, trees and white flower arch softly blurred in the background. Natural, unposed moment between shots. Unretouched RAW camera photo straight out of camera with realistic flaws that a wedding retoucher would fix: visible creases and wrinkles across the satin skirt and train, a grey-brown dirt smudge from the grass on the hem of the train, a blurry wedding guest in dark clothes walking across the background at the left side of the frame. Photorealistic, natural colors, 4:5 vertical.",
+    edit:
+      "Retouch this exact photo like a professional wedding photo editor. Keep the composition, the bride's pose, body shape, arms, hair shape, veil, dress silhouette, trees, lawn, lighting and colors exactly the same. Result: the white satin skirt and train are smooth and elegant with only soft natural folds; the hem of the train is clean and bright white; only the bride is in the frame, the background is just trees, flowers and lawn with no other people. Photorealistic, same sharpness and grain as the original.",
+    // 뒤로 지나가는 하객, 치마 아래쪽(흙 얼룩·주름). AI가 베일과 머리 모양도 바꿔서 베일 끝(y 820) 아래만 쓴다
+    mask: `<rect x="0" y="250" width="215" height="350"/>
+      <polygon points="250,830 710,830 790,950 945,1020 945,1170 0,1170 0,1020 170,950"/>`,
+  },
   dress: {
     source:
       "Full-length wedding photo of a Korean bride standing in a bright indoor wedding hall, seen from behind and slightly to the side, her head turned away so absolutely no face is visible, wearing a white satin A-line wedding dress with a long train spread on the floor and a long sheer tulle veil from a low bun. Natural, unposed moment between shots. Unretouched RAW camera photo straight out of camera with realistic flaws that a wedding retoucher would fix: visible creases and wrinkles across the satin skirt and train, a grey dirt smudge on the hem of the train, the veil bunched and twisted on one side, a few flyaway hairs, a glowing green emergency exit sign on the wall in the background, a black cable on the floor, a blurry wedding guest standing at the edge of the frame. Photorealistic, natural colors, soft daylight, 4:5 vertical.",

@@ -2,7 +2,8 @@ import Image from "next/image";
 
 // 원본 ↔ 보정본 한 쌍과 고친 곳 표시. 고친 곳마다 같은 자리를 확대해 나란히 보여 준다.
 // x, y는 사진 안의 위치(%). zoom은 확대 배율.
-export type DetailPoint = { label: string; before: string; after: string; x: number; y: number };
+// zoom을 주면 그 고친 곳만 배율을 바꾼다 (사람처럼 큰 것은 낮게)
+export type DetailPoint = { label: string; before: string; after: string; x: number; y: number; zoom?: number };
 
 type Props = {
   original: string;
@@ -78,7 +79,7 @@ export function DetailFix({ original, edited, points, zoom = 4, caption }: Props
                     role="img"
                     aria-label={side.text}
                     className="aspect-[2/1] rounded-md bg-no-repeat"
-                    style={zoomStyle(side.url, p, zoom)}
+                    style={zoomStyle(side.url, p, p.zoom ?? zoom)}
                   />
                   <p className="mt-1.5 text-[0.8125rem] leading-snug text-[#5c5e62]">{side.text}</p>
                 </div>
