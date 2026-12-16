@@ -180,4 +180,35 @@
     word-break: keep-all;
     overflow-wrap: break-word;
   }
+  /* 누를 때 살짝 들어가는 느낌. 휴대폰 기본 파란 탭 표시는 끈다 */
+  a,
+  button,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  summary {
+    transition-property: transform, background-color, border-color, color, opacity;
+    transition-duration: 120ms;
+  }
+  button:not(:disabled):active,
+  summary:active {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button:not(:disabled):active,
+    summary:active {
+      transform: none;
+    }
+  }
+}
+
+/* 메뉴를 누르고 다음 화면을 기다리는 동안 메뉴 아래 줄이 차오른다 (components/nav-link.tsx) */
+@keyframes nav-pending {
+  from {
+    transform: scaleX(0.1);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
 }

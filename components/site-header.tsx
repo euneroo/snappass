@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MobileMenu } from "@/components/mobile-menu";
+import { HeaderLink, NavLinks } from "@/components/nav-link";
 import { cn } from "@/lib/utils";
 import type { Viewer } from "@/components/home/sample";
 
@@ -51,15 +52,7 @@ export function SiteHeader({
             MENUS[viewer].length > 2 && "hidden md:block",
           )}
         >
-          <ul className="flex gap-1 whitespace-nowrap">
-            {MENUS[viewer].map((m) => (
-              <li key={m.href}>
-                <Link href={m.href} className={itemClass}>
-                  {m.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <NavLinks items={MENUS[viewer]} itemClass={itemClass} />
         </nav>
 
         <div className="ml-auto flex items-center gap-1">
@@ -72,7 +65,7 @@ export function SiteHeader({
             </Link>
           ) : (
             <>
-              <Link
+              <HeaderLink
                 href="/notifications"
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 text-[0.95rem] text-zinc-700 hover:bg-zinc-100"
               >
@@ -87,10 +80,10 @@ export function SiteHeader({
                     {unread}
                   </span>
                 )}
-              </Link>
-              <Link href="/me" className={cn(itemClass, "hidden md:inline-flex")}>
+              </HeaderLink>
+              <HeaderLink href="/me" className={cn(itemClass, "hidden md:inline-flex")}>
                 프로필
-              </Link>
+              </HeaderLink>
               <MobileMenu items={[...MENUS[viewer], { href: "/me", label: "프로필" }]} itemClass={itemClass} />
             </>
           )}
