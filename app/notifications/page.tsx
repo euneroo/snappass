@@ -33,7 +33,7 @@ export default async function NotificationsPage() {
       <PageTitle title="알림">
         {unread > 0 && (
           <form action={markAllRead}>
-            <button type="submit" className="h-11 rounded-md border border-zinc-300 bg-white px-4 text-sm hover:border-zinc-900">
+            <button type="submit" className="h-11 rounded-[4px] border border-[#d0d1d2] bg-white px-4 text-sm hover:border-ink">
               모두 읽음
             </button>
           </form>
@@ -46,15 +46,14 @@ export default async function NotificationsPage() {
             <p>지원, 수락, 마감 소식이 여기에 와요.</p>
           </EmptyState>
         ) : (
-          <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white">
+          <ul className="divide-y divide-[#e4e4e4] border-y border-t-ink border-b-[#e4e4e4]">
             {rows.map((n) => (
               <li key={n.id}>
                 <form action={openNotification.bind(null, n.id)}>
                   <button
                     type="submit"
                     className={cn(
-                      "flex w-full items-start gap-3 px-5 py-4 text-left hover:bg-[#f7f7f6]",
-                      !n.read_at && "bg-brand/[0.04]",
+                      "group flex w-full items-start gap-3 py-4 text-left",
                     )}
                   >
                     <span
@@ -62,7 +61,7 @@ export default async function NotificationsPage() {
                       className={cn("mt-2 size-2 shrink-0 rounded-full", n.read_at ? "bg-transparent" : "bg-brand")}
                     />
                     <span className="flex flex-1 flex-col gap-1">
-                      <span className={cn("text-[0.95rem] leading-relaxed", n.read_at ? "text-zinc-600" : "font-medium text-zinc-950")}>
+                      <span className={cn("text-[0.95rem] leading-relaxed group-hover:underline group-hover:underline-offset-4", n.read_at ? "text-zinc-600" : "font-medium text-zinc-950")}>
                         {n.message}
                         {!n.read_at && <span className="sr-only"> (안 읽음)</span>}
                       </span>

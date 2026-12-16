@@ -12,7 +12,7 @@ export default function NotFound() {
   return (
     <PageShell width="narrow">
       <p className="text-sm text-zinc-500 tabular-nums">404</p>
-      <h1 className="mt-2 text-[1.6rem] font-bold tracking-[-0.03em]">페이지를 찾을 수 없어요</h1>
+      <h1 className="mt-2 text-[1.625rem] leading-[1.3] font-medium sm:text-[2rem]">페이지를 찾을 수 없어요</h1>
       <p className="mt-3 text-[0.95rem] leading-relaxed text-zinc-600">
         주소가 바뀌었거나, 지워졌거나, 볼 수 있는 사람이 정해진 페이지예요.
       </p>

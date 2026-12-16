@@ -18,7 +18,7 @@ export default async function ProjectsPage(props: PageProps<"/projects">) {
   return (
     <PageShell>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[1.6rem] font-bold tracking-[-0.03em]">프로젝트 찾기</h1>
+        <h1 className="text-[1.625rem] leading-[1.3] font-medium sm:text-[2rem]">프로젝트 찾기</h1>
         <p className="text-sm text-zinc-600 tabular-nums">총 {total.toLocaleString("ko-KR")}개</p>
       </div>
 
@@ -27,7 +27,7 @@ export default async function ProjectsPage(props: PageProps<"/projects">) {
 
         <section aria-label="프로젝트 목록" className="min-w-0">
           {rows.length > 0 ? (
-            <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white">
+            <ul className="divide-y divide-[#e4e4e4] border-y border-t-ink border-b-[#e4e4e4]">
               {rows.map((p) => (
                 <ProjectListRow key={p.id} p={p} status={publicStatus(p)} />
               ))}

@@ -55,7 +55,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[id]">) {
             {project.difficulty === "hard" && <OutlineBadge>까다로움</OutlineBadge>}
             {project.work_days <= 3 && <OutlineBadge>3일 이내</OutlineBadge>}
           </div>
-          <h1 className="mt-3 text-[1.6rem] leading-snug font-bold tracking-[-0.03em]">{project.title}</h1>
+          <h1 className="mt-3 text-[1.625rem] leading-[1.3] font-medium sm:text-[2rem]">{project.title}</h1>
           <p className="mt-2 text-sm text-zinc-600">
             {labelOf(SHOOT_TYPE_OPTIONS, project.shoot_type)}, {studio}, {monthDay(project.created_at)} 등록
           </p>
@@ -102,7 +102,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[id]">) {
             <dl className="flex flex-col gap-1 tabular-nums">
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-sm text-zinc-600">공개 예산</dt>
-                <dd className="text-xl font-bold tracking-[-0.02em]">{won(project.budget)}</dd>
+                <dd className="text-xl font-semibold">{won(project.budget)}</dd>
               </div>
               {unit && <p className="text-right text-sm text-zinc-600">{unit}</p>}
               {me?.role !== "client" && (
@@ -149,10 +149,10 @@ export default async function ProjectPage(props: PageProps<"/projects/[id]">) {
 
       {similar.length > 0 && (
         <section aria-labelledby="similar-h" className="mt-14">
-          <h2 id="similar-h" className="text-lg font-bold tracking-[-0.02em]">
+          <h2 id="similar-h" className="text-[1.25rem] leading-snug font-semibold">
             비슷한 프로젝트
           </h2>
-          <ul className="mt-4 divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white">
+          <ul className="mt-4 divide-y divide-[#e4e4e4] border-y border-t-ink border-b-[#e4e4e4]">
             {similar.map((p) => (
               <ProjectListRow key={p.id} p={p} status={publicStatus(p)} />
             ))}

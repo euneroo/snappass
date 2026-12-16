@@ -100,9 +100,10 @@ export default async function MyProjectsPage(props: PageProps<"/me/projects">) {
             )}
           </EmptyState>
         ) : (
-          <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white">
+          // 바로 위 탭 줄이 목록의 윗선 역할을 해서 먹색 윗선은 두지 않는다
+          <ul className="divide-y divide-[#e4e4e4] border-b border-[#e4e4e4]">
             {list.map((p) => (
-              <li key={p.id} className="flex flex-col gap-3 px-4 py-4 md:flex-row md:items-center md:gap-6 md:px-5">
+              <li key={p.id} className="flex flex-col gap-3 py-5 md:flex-row md:items-center md:gap-6">
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <div className="flex items-center gap-2">
                     <StatusBadge status={p.shown} />
@@ -121,7 +122,7 @@ export default async function MyProjectsPage(props: PageProps<"/me/projects">) {
                     ].map((t, i, all) => (
                       <span key={i} className="whitespace-nowrap">
                         {t}
-                        {i < all.length - 1 && <span className="ml-1.5 text-zinc-400">·</span>}
+                        {i < all.length - 1 && ","}
                       </span>
                     ))}
                   </p>

@@ -39,9 +39,9 @@ export default async function PaymentsPage() {
               <p>작가가 완료를 승인하면 수수료 10%를 뺀 금액이 여기에 쌓여요.</p>
             </EmptyState>
           ) : (
-            <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white">
+            <ul className="divide-y divide-[#e4e4e4] border-y border-t-ink border-b-[#e4e4e4]">
               {rows.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 tabular-nums">
+                <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 py-5 tabular-nums">
                   <div className="flex flex-col gap-1">
                     <Link href={`/deals/${r.contract?.id}`} className="font-semibold hover:underline hover:underline-offset-4">
                       {r.contract?.snapshot.project.title}
@@ -51,7 +51,7 @@ export default async function PaymentsPage() {
                     </span>
                   </div>
                   <div className="flex items-baseline gap-2 sm:flex-col sm:items-end sm:gap-0">
-                    <p className="text-lg font-bold">{won(r.net_amount)}</p>
+                    <p className="text-[1.25rem] leading-tight font-semibold">{won(r.net_amount)}</p>
                     <p className="text-sm text-zinc-600">{r.status === "paid" ? "지급 완료" : "지급 대기"}</p>
                   </div>
                 </li>
@@ -90,9 +90,9 @@ export default async function PaymentsPage() {
         {rows.length === 0 ? (
           <EmptyState title="아직 결제 내역이 없어요" />
         ) : (
-          <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white">
+          <ul className="divide-y divide-[#e4e4e4] border-y border-t-ink border-b-[#e4e4e4]">
             {rows.map((r) => (
-              <li key={r.id} className="px-5 py-4 tabular-nums">
+              <li key={r.id} className="py-5 tabular-nums">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                   <div className="flex min-w-0 flex-col gap-1">
                     <Link href={`/deals/${r.contract.id}`} className="font-semibold hover:underline hover:underline-offset-4">
@@ -106,7 +106,7 @@ export default async function PaymentsPage() {
                     <span className="text-xs break-all text-zinc-500">주문번호 {r.order_id}</span>
                   </div>
                   <div className="flex items-baseline gap-2 sm:flex-col sm:items-end sm:gap-0">
-                    <p className={cn("text-lg font-bold", r.status !== "paid" && "text-zinc-500")}>{won(r.amount)}</p>
+                    <p className={cn("text-[1.25rem] leading-tight font-semibold", r.status !== "paid" && "text-zinc-500")}>{won(r.amount)}</p>
                     <p className={cn("text-sm", r.status === "failed" ? "text-red-700" : "text-zinc-600")}>{PAY_STATUS[r.status]}</p>
                   </div>
                 </div>

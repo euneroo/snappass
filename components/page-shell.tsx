@@ -50,8 +50,8 @@ export function PageTitle({ eyebrow, title, children }: { eyebrow?: string; titl
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        {eyebrow && <p className="text-sm font-semibold text-brand">{eyebrow}</p>}
-        <h1 className="mt-1 text-[1.6rem] font-bold tracking-[-0.03em]">{title}</h1>
+        {eyebrow && <p className="text-[0.8125rem] text-[#5c5e62]">{eyebrow}</p>}
+        <h1 className="mt-1 text-[1.625rem] leading-[1.3] font-medium sm:text-[2rem]">{title}</h1>
       </div>
       {children}
     </div>
@@ -60,8 +60,8 @@ export function PageTitle({ eyebrow, title, children }: { eyebrow?: string; titl
 
 export function EmptyState({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="rounded-md border border-dashed border-zinc-300 bg-white px-6 py-12">
-      <p className="font-semibold">{title}</p>
+    <div className="border-y border-[#d0d1d2] py-10">
+      <p className="font-medium">{title}</p>
       {children && <div className="mt-3 text-[0.95rem] text-zinc-600">{children}</div>}
     </div>
   );

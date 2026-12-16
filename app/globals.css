@@ -86,7 +86,8 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  /* 모서리를 작게 (화면 설계 1-5, 2026-12-16 v0.9): 버튼·입력칸 약 5px, 큰 상자 6px. 랜딩 버튼 4px와 가깝게 맞춘다. 예전 0.625rem */
+  --radius: 0.375rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);

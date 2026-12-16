@@ -92,13 +92,13 @@ export default async function EditorsPage(props: PageProps<"/editors">) {
       </div>
 
       <section className="mt-12">
-        <h2 className="text-lg font-semibold">편집자 {sorted.length}명</h2>
+        <h2 className="text-[1.25rem] leading-snug font-semibold">편집자 {sorted.length}명</h2>
         {sorted.length === 0 ? (
           <div className="mt-4">
             <EmptyState title="아직 등록한 편집자가 없어요" />
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-zinc-200 border-y border-zinc-200">
+          <ul className="mt-4 divide-y divide-[#e4e4e4] border-y border-t-ink border-b-[#e4e4e4]">
             {sorted.map((e) => {
               const r = ratings.get(e.user_id);
               const n = countOf(e.user_id);
@@ -107,14 +107,14 @@ export default async function EditorsPage(props: PageProps<"/editors">) {
                   {/* 휴대폰: 사진 | 이름·작업·단가가 한 칸에 왼쪽 정렬. sm부터: 단가·별점을 오른쪽 칸으로 */}
                   <Link
                     href={`/users/${e.user_id}`}
-                    className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 py-4 hover:bg-white sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-2"
+                    className="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
                   >
                     <div className="row-span-2 self-start sm:row-span-1 sm:self-center">
                       <Avatar url={e.profile?.avatar_url ?? null} name={e.profile?.name ?? "편"} />
                     </div>
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <span className="flex flex-wrap items-center gap-2 font-semibold">
-                        {e.profile?.name ?? "편집자"}
+                        <span className="group-hover:underline group-hover:underline-offset-4">{e.profile?.name ?? "편집자"}</span>
                         {!e.is_available && <OutlineBadge>작업 쉬는 중</OutlineBadge>}
                       </span>
                       <span className="text-sm text-zinc-600">

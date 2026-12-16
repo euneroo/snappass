@@ -55,7 +55,8 @@ export type ProjectLike = {
   works: WorkInput[];
 };
 
-// 목록 한 줄 (화면 설계 3장). 카드 격자 대신 줄로 쌓아 금액과 마감을 위아래로 비교한다
+// 목록 한 줄 (화면 설계 3장). 카드 격자 대신 줄로 쌓아 금액과 마감을 위아래로 비교한다.
+// 목록은 상자 없이 위 먹색 줄 + 줄 사이 옅은 선 (화면 설계 1-5, 2026-12-16 v0.9). 그래서 줄에 좌우 여백이 없다
 export function ProjectListRow({ p, status }: { p: ProjectLike; status: ShownStatus }) {
   const muted = status !== "recruiting" && status !== "upcoming";
   const unit = perUnitLabel(p.budget, p.works);
@@ -64,7 +65,7 @@ export function ProjectListRow({ p, status }: { p: ProjectLike; status: ShownSta
     <li>
       <Link
         href={`/projects/${p.id}`}
-        className="group grid gap-x-6 gap-y-3 px-4 py-5 transition-colors hover:bg-[#f7f7f6] sm:grid-cols-[minmax(0,1fr)_auto] md:px-5"
+        className="group grid gap-x-6 gap-y-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto]"
       >
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -80,7 +81,7 @@ export function ProjectListRow({ p, status }: { p: ProjectLike; status: ShownSta
           </p>
         </div>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 tabular-nums sm:flex-col sm:items-end sm:gap-1 sm:text-right">
-          <p className="text-lg font-bold tracking-[-0.02em]">{won(p.budget)}</p>
+          <p className="text-[1.25rem] leading-tight font-semibold text-ink">{won(p.budget)}</p>
           {unit && <p className="text-sm text-zinc-600">{unit}</p>}
           <p className={cn("text-sm", soon ? "font-semibold text-zinc-900" : "text-zinc-600")}>{deadlineLabel(p.recruit_end_at)}</p>
         </div>

@@ -162,7 +162,7 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
 
       <header className="mt-4">
         <StatusBadge status={badge} />
-        <h1 className="mt-3 text-[1.6rem] leading-snug font-bold tracking-[-0.03em]">{s.project.title}</h1>
+        <h1 className="mt-3 text-[1.625rem] leading-[1.3] font-medium sm:text-[2rem]">{s.project.title}</h1>
         <p className="mt-2 text-sm text-zinc-600 tabular-nums">
           작가 {s.client.studio_name ?? s.client.name}, 편집자 {s.editor.name}
           <br />
@@ -197,7 +197,7 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
 
       {c.originals_url && (
         <section aria-labelledby="org-h" className="mt-8 border-t border-zinc-200 pt-5">
-          <h2 id="org-h" className="text-lg font-bold tracking-[-0.02em]">원본 사진</h2>
+          <h2 id="org-h" className="text-[1.25rem] leading-snug font-semibold">원본 사진</h2>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[0.95rem]">
             <a href={c.originals_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline underline-offset-4">
               원본 링크 열기
@@ -214,7 +214,7 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
 
       {(deliveries?.length ?? 0) > 0 && (
         <section aria-labelledby="dlv-h" className="mt-8">
-          <h2 id="dlv-h" className="text-lg font-bold tracking-[-0.02em]">
+          <h2 id="dlv-h" className="text-[1.25rem] leading-snug font-semibold">
             납품 기록 <span className="text-sm font-normal text-zinc-600">수정 요청 {used}/{c.revision_limit}회 사용</span>
           </h2>
           <ol className="mt-3 divide-y divide-zinc-200 border-y border-zinc-200">
@@ -243,7 +243,7 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
 
       {(reviews?.length ?? 0) > 0 && (
         <section aria-labelledby="rev-h" className="mt-8">
-          <h2 id="rev-h" className="text-lg font-bold tracking-[-0.02em]">리뷰</h2>
+          <h2 id="rev-h" className="text-[1.25rem] leading-snug font-semibold">리뷰</h2>
           <ul className="mt-3 divide-y divide-zinc-200 border-y border-zinc-200">
             {[myReview, otherReview].filter(Boolean).map((r) => (
               <li key={r!.reviewer_id} className="py-4 text-[0.95rem]">

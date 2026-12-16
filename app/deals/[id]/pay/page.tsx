@@ -53,7 +53,7 @@ export default async function PayPage(props: PageProps<"/deals/[id]/pay">) {
       <section className="mt-6 rounded-md border border-zinc-200 bg-white p-5 tabular-nums">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-zinc-600">결제 금액</span>
-          <span className="text-2xl font-bold tracking-[-0.02em]">{won(c.amount)}</span>
+          <span className="text-2xl font-semibold">{won(c.amount)}</span>
         </div>
         <div className="mt-2 flex items-baseline justify-between gap-3 text-sm">
           <span className="text-zinc-600">편집자 정산 예정 (수수료 10% 뺀 금액)</span>

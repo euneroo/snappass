@@ -79,7 +79,7 @@ export default async function MePage(props: PageProps<"/me">) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-semibold text-brand">{me.role === "client" ? "작가" : "편집자"}</p>
-            <h1 className="mt-1 text-[1.6rem] font-bold tracking-[-0.03em]">내 프로필</h1>
+            <h1 className="mt-1 text-[1.625rem] leading-[1.3] font-medium sm:text-[2rem]">내 프로필</h1>
             {me.email && <p className="mt-1 text-sm text-zinc-500">{me.email} · 나에게만 보여요</p>}
           </div>
           <div className="flex items-center gap-1">

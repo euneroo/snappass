@@ -93,7 +93,7 @@ export default async function UserPage(props: PageProps<"/users/[id]">) {
         <Avatar url={p.avatar_url} name={p.name} size="lg" />
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="text-[1.5rem] font-bold tracking-[-0.03em]">{p.role === "client" && cp ? cp.studio_name : p.name}</h1>
+            <h1 className="text-[1.625rem] leading-[1.3] font-medium sm:text-[2rem]">{p.role === "client" && cp ? cp.studio_name : p.name}</h1>
             <span className="text-sm text-zinc-600">{p.role === "client" ? "작가" : "편집자"}</span>
             {ep && !ep.is_available && <OutlineBadge>작업 쉬는 중</OutlineBadge>}
           </div>
@@ -101,16 +101,16 @@ export default async function UserPage(props: PageProps<"/users/[id]">) {
             {p.role === "editor" && (
               <div className="flex flex-col-reverse">
                 <dt className="text-zinc-600">보정본</dt>
-                <dd className="text-lg font-semibold">{edits.length}</dd>
+                <dd className="text-[1.25rem] leading-snug font-semibold">{edits.length}</dd>
               </div>
             )}
             <div className="flex flex-col-reverse">
               <dt className="text-zinc-600">리뷰</dt>
-              <dd className="text-lg font-semibold">{reviews.length}</dd>
+              <dd className="text-[1.25rem] leading-snug font-semibold">{reviews.length}</dd>
             </div>
             <div className="flex flex-col-reverse">
               <dt className="text-zinc-600">평점</dt>
-              <dd className="text-lg font-semibold">{avg != null ? `★ ${avg.toFixed(1)}` : "–"}</dd>
+              <dd className="text-[1.25rem] leading-snug font-semibold">{avg != null ? `★ ${avg.toFixed(1)}` : "–"}</dd>
             </div>
           </dl>
         </div>
@@ -123,7 +123,7 @@ export default async function UserPage(props: PageProps<"/users/[id]">) {
       {p.role === "editor" && (
         <section className="mt-10" aria-labelledby="edits-h">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="edits-h" className="text-lg font-semibold">표준 원본 보정본</h2>
+            <h2 id="edits-h" className="text-[1.25rem] leading-snug font-semibold">표준 원본 보정본</h2>
             <Link href="/editors" className="text-sm text-zinc-700 underline underline-offset-4 hover:text-ink">
               다른 편집자와 비교하기
             </Link>
@@ -209,7 +209,7 @@ export default async function UserPage(props: PageProps<"/users/[id]">) {
       </dl>
 
       <section className="mt-10">
-        <h2 className="text-lg font-semibold">받은 리뷰 {reviews.length}개</h2>
+        <h2 className="text-[1.25rem] leading-snug font-semibold">받은 리뷰 {reviews.length}개</h2>
         {reviews.length === 0 ? (
           <p className="mt-4 border-y border-zinc-200 py-8 text-[0.95rem] text-zinc-600">아직 받은 리뷰가 없어요. 거래가 끝나면 서로 리뷰를 남겨요.</p>
         ) : (

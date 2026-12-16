@@ -34,7 +34,7 @@ export default async function BookmarksPage() {
             </Link>
           </EmptyState>
         ) : (
-          <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white">
+          <ul className="divide-y divide-[#e4e4e4] border-y border-t-ink border-b-[#e4e4e4]">
             {rows.map((p) => (
               <ProjectListRow key={p.id} p={p} status={publicStatus(p)} />
             ))}
