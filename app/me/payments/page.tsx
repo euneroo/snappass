@@ -31,7 +31,7 @@ export default async function PaymentsPage() {
     }[];
     return (
       <PageShell width="narrow">
-        <PageTitle eyebrow="편집자" title="정산 내역" />
+        <PageTitle title="정산 내역" />
         <p className="mt-3 text-sm text-zinc-600">세금은 별도로 처리될 수 있어요. 과제에서는 원천징수 0원으로 정산해요.</p>
         <div className="mt-6">
           {rows.length === 0 ? (
@@ -85,7 +85,7 @@ export default async function PaymentsPage() {
 
   return (
     <PageShell width="narrow">
-      <PageTitle eyebrow="작가" title="결제 내역" />
+      <PageTitle title="결제 내역" />
       <div className="mt-6">
         {rows.length === 0 ? (
           <EmptyState title="아직 결제 내역이 없어요" />

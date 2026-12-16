@@ -57,7 +57,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[id]">) {
           </div>
           <h1 className="mt-3 text-[1.6rem] leading-snug font-bold tracking-[-0.03em]">{project.title}</h1>
           <p className="mt-2 text-sm text-zinc-600">
-            {labelOf(SHOOT_TYPE_OPTIONS, project.shoot_type)} · {studio} · {monthDay(project.created_at)} 등록
+            {labelOf(SHOOT_TYPE_OPTIONS, project.shoot_type)}, {studio}, {monthDay(project.created_at)} 등록
           </p>
 
           <section aria-labelledby="works-h" className="mt-8 rounded-md border border-zinc-200 bg-white">

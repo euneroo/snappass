@@ -4,20 +4,26 @@ import { deadlineLabel, daysLeft } from "@/lib/dates";
 import { labelOf, SHOOT_TYPE_OPTIONS, STATUS_LABEL, WORK_TYPE_OPTIONS, type ShownStatus } from "@/lib/labels";
 import { perUnit, won, type WorkInput } from "@/lib/money";
 
-// 상태 배지 (화면 설계 1-3)
-const STATUS_TONE: Record<ShownStatus, string> = {
-  upcoming: "bg-status-open text-status-open-foreground",
-  recruiting: "bg-status-open text-status-open-foreground",
-  contracting: "bg-status-progress text-status-progress-foreground",
-  working: "bg-status-progress text-status-progress-foreground",
-  reviewing: "bg-status-progress text-status-progress-foreground",
-  completed: "bg-status-done text-status-done-foreground",
-  closed: "bg-status-closed text-status-closed-foreground",
-  cancelled: "bg-status-closed text-status-closed-foreground",
+// 상태 배지 (화면 설계 1-3, 2026-12-16): 색 칠한 알약 대신 색 점 + 글자. 색만으로 뜻을 전하지 않는다
+const STATUS_DOT: Record<ShownStatus, string> = {
+  upcoming: "bg-status-open-foreground",
+  recruiting: "bg-status-open-foreground",
+  contracting: "bg-status-progress-foreground",
+  working: "bg-status-progress-foreground",
+  reviewing: "bg-status-progress-foreground",
+  completed: "bg-status-done-foreground",
+  closed: "bg-status-closed-foreground",
+  cancelled: "bg-status-closed-foreground",
 };
 
 export function StatusBadge({ status }: { status: ShownStatus }) {
-  return <span className={cn("rounded px-2 py-1 text-xs font-medium", STATUS_TONE[status])}>{STATUS_LABEL[status]}</span>;
+  const off = status === "closed" || status === "cancelled";
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 text-[0.8rem] font-medium", off ? "text-zinc-500" : "text-zinc-800")}>
+      <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", STATUS_DOT[status])} />
+      {STATUS_LABEL[status]}
+    </span>
+  );
 }
 
 export function OutlineBadge({ children }: { children: React.ReactNode }) {
@@ -28,7 +34,7 @@ export function OutlineBadge({ children }: { children: React.ReactNode }) {
 export function worksSummary(works: WorkInput[], full = false) {
   if (!works.length) return "";
   const one = (w: WorkInput) => `${labelOf(WORK_TYPE_OPTIONS, w.work_type)} ${w.quantity.toLocaleString("ko-KR")}${w.work_type === "reels" ? "편" : "장"}`;
-  if (full) return works.map(one).join(" · ");
+  if (full) return works.map(one).join(", ");
   return works.length > 1 ? `${one(works[0])} 외 ${works.length - 1}` : one(works[0]);
 }
 
@@ -70,7 +76,7 @@ export function ProjectListRow({ p, status }: { p: ProjectLike; status: ShownSta
             {p.title}
           </h3>
           <p className="text-sm text-zinc-600">
-            {labelOf(SHOOT_TYPE_OPTIONS, p.shoot_type)} · {worksSummary(p.works)} · 수정 {p.revision_limit}회
+            {labelOf(SHOOT_TYPE_OPTIONS, p.shoot_type)}, {worksSummary(p.works)}, 수정 {p.revision_limit}회
           </p>
         </div>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 tabular-nums sm:flex-col sm:items-end sm:gap-1 sm:text-right">

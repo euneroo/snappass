@@ -43,15 +43,12 @@ export default async function EditorsPage(props: PageProps<"/editors">) {
   const ratings = await averageRatings(editors.map((e) => e.user_id));
   const { data: editCounts } = await supabase.from("sample_edits").select("editor_id");
   const countOf = (id: string) => (editCounts ?? []).filter((e) => e.editor_id === id).length;
-  const sorted = [...editors].sort((a, b) => countOf(b.user_id) - countOf(a.user_id) || Number(b.is_available) - Number(a.is_available));
+  // 보정본이 한 장도 없는 편집자는 목록에서 뺀다. 공개 프로필 주소로는 그대로 볼 수 있다 (IA v0.8, CMP-03)
+  const sorted = editors.filter((e) => countOf(e.user_id) > 0).sort((a, b) => countOf(b.user_id) - countOf(a.user_id) || Number(b.is_available) - Number(a.is_available));
 
   return (
     <PageShell>
-      <PageTitle eyebrow="편집자" title="같은 원본, 편집자마다 다른 보정">
-        <p className="mt-2 max-w-2xl text-[0.95rem] leading-relaxed text-zinc-600">
-          모든 편집자가 같은 표준 원본을 보정했어요. 촬영 종류를 고르고, 디테일 확대로 피부결, 머리카락, 드레스 처리를 비교해 보세요.
-        </p>
-      </PageTitle>
+      <PageTitle title="표준 원본 보정 비교" />
 
       <div className="mt-8">
         {photo ? (
@@ -82,8 +79,7 @@ export default async function EditorsPage(props: PageProps<"/editors">) {
             }
             caption={
               <>
-                표준 원본은 AI로 만든 가상 인물 사진이에요. 실존 인물이 아니고, 얼굴이 나오지 않게 만들었어요. &quot;시연용 예시&quot; 표시가 있는 보정본은 시연을 위해 만든
-                예시예요.{" "}
+                원본은 AI로 만든 가상 인물이고, 얼굴이 나오지 않게 뒷모습으로 만들었어요. 보정본은 시연용 예시예요.{" "}
                 <a href={photo.original_url} download className="underline underline-offset-4">
                   고화질 원본 내려받기
                 </a>
@@ -96,13 +92,13 @@ export default async function EditorsPage(props: PageProps<"/editors">) {
       </div>
 
       <section className="mt-12">
-        <h2 className="text-lg font-semibold">편집자 {editors.length}명</h2>
+        <h2 className="text-lg font-semibold">편집자 {sorted.length}명</h2>
         {sorted.length === 0 ? (
           <div className="mt-4">
             <EmptyState title="아직 등록한 편집자가 없어요" />
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white">
+          <ul className="mt-4 divide-y divide-zinc-200 border-y border-zinc-200">
             {sorted.map((e) => {
               const r = ratings.get(e.user_id);
               const n = countOf(e.user_id);
@@ -111,7 +107,7 @@ export default async function EditorsPage(props: PageProps<"/editors">) {
                   {/* 휴대폰: 사진 | 이름·작업·단가가 한 칸에 왼쪽 정렬. sm부터: 단가·별점을 오른쪽 칸으로 */}
                   <Link
                     href={`/users/${e.user_id}`}
-                    className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-4 py-4 hover:bg-zinc-50 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-5"
+                    className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 py-4 hover:bg-white sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-2"
                   >
                     <div className="row-span-2 self-start sm:row-span-1 sm:self-center">
                       <Avatar url={e.profile?.avatar_url ?? null} name={e.profile?.name ?? "편"} />
@@ -122,8 +118,10 @@ export default async function EditorsPage(props: PageProps<"/editors">) {
                         {!e.is_available && <OutlineBadge>작업 쉬는 중</OutlineBadge>}
                       </span>
                       <span className="text-sm text-zinc-600">
-                        {e.work_types.map((w) => labelOf(WORK_TYPE_OPTIONS, w)).join(", ") || "작업 미입력"} · 경력 {e.career_years}년
-                        {e.style_tags?.length ? ` · ${e.style_tags.slice(0, 3).join(", ")}` : ""}
+                        {e.style_tags?.length ? `${e.style_tags.slice(0, 3).join(", ")} 스타일, ` : ""}경력 {e.career_years}년
+                      </span>
+                      <span className="text-sm text-zinc-500">
+                        {e.work_types.map((w) => labelOf(WORK_TYPE_OPTIONS, w)).join(", ") || "작업 미입력"}
                       </span>
                     </div>
                     <div className="col-start-2 flex flex-col text-sm text-zinc-600 tabular-nums sm:col-start-3 sm:items-end">
@@ -131,7 +129,7 @@ export default async function EditorsPage(props: PageProps<"/editors">) {
                         {e.photo_price ? `장당 ${e.photo_price.toLocaleString("ko-KR")}원부터` : "단가 미입력"}
                       </span>
                       <span>
-                        {r ? `★ ${r.avg.toFixed(1)} (${r.n})` : "아직 리뷰 없음"} · 보정본 {n}장
+                        {r ? `★ ${r.avg.toFixed(1)} 리뷰 ${r.n}개` : "아직 리뷰 없음"}, 보정본 {n}장
                       </span>
                     </div>
                   </Link>

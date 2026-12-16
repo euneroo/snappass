@@ -105,8 +105,9 @@ function ApplyForm({
       className="flex flex-col gap-4 border-t border-zinc-200 pt-4"
     >
       <p className="text-sm leading-relaxed text-zinc-700 tabular-nums">
-        총액 {won(project.budget)} · 수정 {project.revision_limit}회 · 예상 수령액 {won(netOf(amountNum || project.budget))} ·{" "}
-        {project.difficulty === "hard" ? "까다로움" : "보통"}
+        총액 {won(project.budget)}, 예상 수령액 {won(netOf(amountNum || project.budget))}
+        <br />
+        수정 {project.revision_limit}회, 난이도 {project.difficulty === "hard" ? "까다로움" : "보통"}
       </p>
 
       <label className="flex flex-col gap-2 text-sm font-medium">

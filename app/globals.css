@@ -107,14 +107,14 @@
   --brand: #171a20;
   --brand-foreground: #ffffff;
   --status-open: #dbeafe;
-  --status-open-foreground: #1e40af;
+  --status-open-foreground: #2563eb;
   --status-progress: #fef3c7;
-  --status-progress-foreground: #92400e;
+  --status-progress-foreground: #d97706;
   /* 완료는 보라 (딥 틸 시절 정함. 먹색으로 바꾼 뒤에도 상태 색이 서로 잘 구분돼 그대로 둔다) */
   --status-done: #ede9fe;
-  --status-done-foreground: #5b21b6;
+  --status-done-foreground: #7c3aed;
   --status-closed: #e4e4e7;
-  --status-closed-foreground: #3f3f46;
+  --status-closed-foreground: #a1a1aa;
   /* 보정 비교 작업면: 주변 색이 보정 색감 판단을 흐리지 않도록 무채색 중간 회색 */
   --lighttable: #6e6e6e;
   /* 종이색: 로고 파일의 바탕색 (2026-12-14) */

@@ -84,7 +84,7 @@ export default async function ApplicationsPage(props: PageProps<"/me/projects/[i
       <PageTitle eyebrow="지원자 관리" title={project.title} />
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-zinc-600 tabular-nums">
         <StatusBadge status={status} />
-        공개 예산 {won(project.budget)} · 작업일 원본 받은 뒤 {project.work_days}일 · 지원자 {apps.length}명
+        공개 예산 {won(project.budget)}, 작업일 원본 받은 뒤 {project.work_days}일, 지원자 {apps.length}명
       </div>
 
       {canDecide && apps.some((a) => a.status === "pending") && (
@@ -132,9 +132,8 @@ export default async function ApplicationsPage(props: PageProps<"/me/projects/[i
                         )}
                       </div>
                       <p className="text-sm text-zinc-600">
-                        경력 {ep?.career_years ?? 0}년
-                        {ep?.style_tags?.length ? ` · ${ep.style_tags.join(", ")}` : ""}
-                        {r ? ` · 별점 ${r.avg.toFixed(1)} (${r.n})` : " · 아직 리뷰 없음"}
+                        {ep?.style_tags?.length ? `${ep.style_tags.join(", ")} 스타일, ` : ""}경력 {ep?.career_years ?? 0}년
+                        <span className="ml-2">{r ? `★ ${r.avg.toFixed(1)} 리뷰 ${r.n}개` : "아직 리뷰 없음"}</span>
                       </p>
                     </div>
                     <div className="text-right tabular-nums">

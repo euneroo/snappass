@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
-import { EmptyState, PageShell } from "@/components/page-shell";
+import { PageShell } from "@/components/page-shell";
 import { OutlineBadge } from "@/components/project-bits";
 import { monthDay } from "@/lib/dates";
 import { labelOf, SHOOT_TYPE_OPTIONS, WORK_TYPE_OPTIONS } from "@/lib/labels";
@@ -88,27 +88,79 @@ export default async function UserPage(props: PageProps<"/users/[id]">) {
 
   return (
     <PageShell width="narrow">
-      <div className="flex flex-wrap items-center gap-5">
+      {/* 머리: 사진 | 이름과 숫자 줄 (보정본, 리뷰, 평점) */}
+      <div className="flex items-center gap-5 sm:gap-8">
         <Avatar url={p.avatar_url} name={p.name} size="lg" />
-        <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold text-brand">{p.role === "client" ? "작가" : "편집자"}</p>
-          <h1 className="text-[1.6rem] font-bold tracking-[-0.03em]">{p.role === "client" && cp ? cp.studio_name : p.name}</h1>
-          <p className="flex flex-wrap items-center gap-2 text-sm text-zinc-600 tabular-nums">
-            {avg != null ? (
-              <span>
-                <span className="font-semibold text-zinc-900">★ {avg.toFixed(1)}</span> · 리뷰 {reviews.length}개
-              </span>
-            ) : (
-              <span>아직 리뷰 없음</span>
-            )}
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-[1.5rem] font-bold tracking-[-0.03em]">{p.role === "client" && cp ? cp.studio_name : p.name}</h1>
+            <span className="text-sm text-zinc-600">{p.role === "client" ? "작가" : "편집자"}</span>
             {ep && !ep.is_available && <OutlineBadge>작업 쉬는 중</OutlineBadge>}
-          </p>
+          </div>
+          <dl className="flex gap-6 text-sm tabular-nums">
+            {p.role === "editor" && (
+              <div className="flex flex-col-reverse">
+                <dt className="text-zinc-600">보정본</dt>
+                <dd className="text-lg font-semibold">{edits.length}</dd>
+              </div>
+            )}
+            <div className="flex flex-col-reverse">
+              <dt className="text-zinc-600">리뷰</dt>
+              <dd className="text-lg font-semibold">{reviews.length}</dd>
+            </div>
+            <div className="flex flex-col-reverse">
+              <dt className="text-zinc-600">평점</dt>
+              <dd className="text-lg font-semibold">{avg != null ? `★ ${avg.toFixed(1)}` : "–"}</dd>
+            </div>
+          </dl>
         </div>
       </div>
 
-      {p.bio && <p className="mt-6 text-[0.95rem] leading-relaxed whitespace-pre-line text-zinc-800">{p.bio}</p>}
+      {p.bio && <p className="mt-6 max-w-prose text-[0.95rem] leading-relaxed whitespace-pre-line text-zinc-800">{p.bio}</p>}
 
-      <dl className="mt-8 grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2.5 rounded-md border border-zinc-200 bg-white p-5 text-[0.95rem]">
+      {p.role === "editor" && <NextStep me={me} profileId={p.id} available={ep?.is_available ?? true} />}
+
+      {p.role === "editor" && (
+        <section className="mt-10" aria-labelledby="edits-h">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="edits-h" className="text-lg font-semibold">표준 원본 보정본</h2>
+            <Link href="/editors" className="text-sm text-zinc-700 underline underline-offset-4 hover:text-ink">
+              다른 편집자와 비교하기
+            </Link>
+          </div>
+          {edits.length === 0 ? (
+            <p className="mt-4 border-y border-zinc-200 py-8 text-[0.95rem] text-zinc-600">아직 올린 보정본이 없어요.</p>
+          ) : (
+            <ul className="mt-4 grid grid-cols-2 gap-1 rounded-md bg-lighttable p-1 sm:grid-cols-4">
+              {edits.map((e) => (
+                <li key={e.image_url}>
+                  <Link
+                    href={`/editors?type=${e.sample?.shoot_type ?? ""}`}
+                    className="group relative block aspect-[4/5] overflow-hidden rounded-[3px] bg-white/10 text-white"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={e.image_url}
+                      alt={`${labelOf(SHOOT_TYPE_OPTIONS, e.sample?.shoot_type ?? "")} 보정본`}
+                      className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none"
+                      loading="lazy"
+                    />
+                    {isDemoEdit(e.image_url) && (
+                      <span className="absolute top-2 left-2 rounded-[3px] bg-black/60 px-1.5 py-0.5 text-[0.7rem]">시연용 예시</span>
+                    )}
+                    <span className="absolute inset-x-0 bottom-0 bg-black/55 px-2.5 py-1.5 text-sm">
+                      {labelOf(SHOOT_TYPE_OPTIONS, e.sample?.shoot_type ?? "")}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      <h2 className="sr-only">정보</h2>
+      <dl className="mt-10 grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2.5 border-t border-zinc-200 pt-6 text-[0.95rem]">
         {ep && (
           <>
             <dt className="text-zinc-500">할 수 있는 작업</dt>
@@ -122,7 +174,7 @@ export default async function UserPage(props: PageProps<"/users/[id]">) {
             <dt className="text-zinc-500">기본 단가</dt>
             <dd className="tabular-nums">
               {ep.photo_price ? `사진 장당 ${ep.photo_price.toLocaleString("ko-KR")}원` : "사진 단가 미입력"}
-              {ep.reel_price ? ` · 릴스 편당 ${ep.reel_price.toLocaleString("ko-KR")}원` : ""}
+              {ep.reel_price ? `, 릴스 편당 ${ep.reel_price.toLocaleString("ko-KR")}원` : ""}
             </dd>
             {ep.portfolio_url && (
               <>
@@ -156,58 +208,23 @@ export default async function UserPage(props: PageProps<"/users/[id]">) {
         )}
       </dl>
 
-      {p.role === "editor" && <NextStep me={me} profileId={p.id} available={ep?.is_available ?? true} />}
-
-      {p.role === "editor" && (
-        <section className="mt-10">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-semibold">표준 원본 보정본</h2>
-            <Link href="/editors" className="text-sm text-brand underline underline-offset-4">
-              다른 편집자와 비교하기
-            </Link>
-          </div>
-          {edits.length === 0 ? (
-            <div className="mt-4">
-              <EmptyState title="아직 올린 보정본이 없어요" />
-            </div>
-          ) : (
-            <ul className="mt-4 grid grid-cols-2 gap-3 rounded-md bg-lighttable p-4 sm:grid-cols-4">
-              {edits.map((e) => (
-                <li key={e.image_url} className="flex flex-col gap-2 text-white">
-                  <Link href={`/editors?type=${e.sample?.shoot_type ?? ""}`} className="relative block aspect-[4/5] overflow-hidden rounded-[3px] bg-white/10">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={e.image_url} alt={`${labelOf(SHOOT_TYPE_OPTIONS, e.sample?.shoot_type ?? "")} 보정본`} className="size-full object-cover" loading="lazy" />
-                    {isDemoEdit(e.image_url) && (
-                      <span className="absolute top-2 left-2 rounded-[3px] bg-black/60 px-1.5 py-0.5 text-[0.7rem]">시연용 예시</span>
-                    )}
-                  </Link>
-                  <span className="text-sm">{labelOf(SHOOT_TYPE_OPTIONS, e.sample?.shoot_type ?? "")}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
       <section className="mt-10">
         <h2 className="text-lg font-semibold">받은 리뷰 {reviews.length}개</h2>
         {reviews.length === 0 ? (
-          <div className="mt-4">
-            <EmptyState title="아직 받은 리뷰가 없어요">
-              <p>거래가 끝나면 서로 리뷰를 남길 수 있어요.</p>
-            </EmptyState>
-          </div>
+          <p className="mt-4 border-y border-zinc-200 py-8 text-[0.95rem] text-zinc-600">아직 받은 리뷰가 없어요. 거래가 끝나면 서로 리뷰를 남겨요.</p>
         ) : (
-          <ul className="mt-4 flex flex-col gap-3">
+          <ul className="mt-4 divide-y divide-zinc-200 border-y border-zinc-200">
             {reviews.map((r) => (
-              <li key={r.id} className="rounded-md border border-zinc-200 bg-white p-5">
+              <li key={r.id} className="py-5">
                 <p className="text-sm text-zinc-600 tabular-nums">
                   <span className="font-semibold text-zinc-900" aria-label={`별점 ${r.rating}점`}>
                     {"★".repeat(r.rating)}
                     <span className="text-zinc-300">{"★".repeat(5 - r.rating)}</span>
-                  </span>{" "}
-                  · {r.reviewer ? <Link href={`/users/${r.reviewer.id}`} className="hover:underline">{r.reviewer.name}</Link> : "탈퇴한 사용자"} ·{" "}
-                  {monthDay(r.created_at)}
+                  </span>
+                  <span className="ml-2 font-medium text-zinc-800">
+                    {r.reviewer ? <Link href={`/users/${r.reviewer.id}`} className="hover:underline">{r.reviewer.name}</Link> : "탈퇴한 사용자"}
+                  </span>
+                  <span className="ml-2">{monthDay(r.created_at)}</span>
                 </p>
                 {r.tags && r.tags.length > 0 && (
                   <p className="mt-2 flex flex-wrap gap-1.5">
@@ -233,7 +250,7 @@ function NextStep({ me, profileId, available }: { me: { id: string; role: string
     return (
       <p className="mt-6 text-sm text-zinc-600">
         다른 사람에게 보이는 내 프로필이에요.{" "}
-        <Link href="/me" className="font-semibold text-brand underline underline-offset-4">
+        <Link href="/me" className="font-semibold text-ink underline underline-offset-4">
           프로필 고치기
         </Link>
       </p>
@@ -241,10 +258,10 @@ function NextStep({ me, profileId, available }: { me: { id: string; role: string
   }
   if (me?.role === "editor") return null;
   return (
-    <div className="mt-6 flex flex-col gap-3 rounded-md border border-zinc-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-[0.95rem] leading-relaxed text-zinc-800">
         {available
-          ? "프로젝트를 올리면 이 편집자를 비롯한 편집자들이 보고 지원해요."
+          ? "이 편집자에게 맡기려면 프로젝트를 올려 지원을 받아요."
           : "이 편집자는 지금 작업을 쉬고 있어요. 프로젝트를 올리면 다른 편집자들이 지원해요."}
       </p>
       <Link

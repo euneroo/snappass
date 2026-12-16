@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { OutlineBadge, StatusBadge } from "@/components/project-bits";
 import { cn } from "@/lib/utils";
 import { SHOOT_TYPES, won, type SampleProject, type Viewer } from "./sample";
 
 // 홈(역할별)과 랜딩 페이지가 함께 쓰는 조각들
 
 export const FLOW = [
-  { who: "작가", title: "프로젝트 등록", body: "작업과 수량, 난이도를 고르면 AI가 작업별 견적과 근거를 보여줘요. 작업일을 짧게 잡으면 할증 금액도 함께 계산돼요." },
-  { who: "편집자", title: "지원", body: "공개 예산보다 낮게는 제안할 수 없어요. 지원하기 전에 수수료를 뺀 예상 수령액을 먼저 보여줘요." },
-  { who: "작가", title: "보정본 비교 후 수락", body: "지원자들이 같은 원본을 보정한 결과를 나란히 보고 한 명을 골라요." },
-  { who: "함께", title: "계약서 서명", body: "포트폴리오 사용 여부와 저작권·초상권 조항이 들어간 계약서에 둘 다 서명해요." },
-  { who: "작가", title: "선결제", body: "작업을 시작하기 전에 플랫폼에 결제해요. 결제 화면에서 예상 원천징수 안내를 함께 확인해요." },
-  { who: "편집자", title: "드라이브 링크로 납품", body: "원본과 결과물은 드라이브 링크로 주고받아요. 수정 요청은 기본 2회까지예요." },
+  { who: "작가", title: "AI 견적 받고 프로젝트 등록", body: "작업과 장수, 난이도를 고르면 AI가 작업별 금액과 근거를 보여줘요. 작업일을 줄이면 할증은 코드가 계산해요." },
+  { who: "편집자", title: "지원", body: "공개 예산보다 낮게는 제안할 수 없어요. 수수료 10%를 뺀 예상 수령액을 보고 지원해요." },
+  { who: "작가", title: "보정본 비교 후 수락", body: "지원자들이 같은 표준 원본을 보정한 결과를 나란히 놓고 한 명을 골라요." },
+  { who: "함께", title: "사진 계약서에 서명", body: "포트폴리오 사용 여부, 저작권과 초상권, 원본 삭제 조항이 처음부터 들어 있어요." },
+  { who: "작가", title: "선결제와 원본 전달", body: "결제한 뒤 원본 사진 링크를 보내요. 납기는 링크를 받은 날부터 세요." },
+  { who: "편집자", title: "드라이브 링크로 납품", body: "수정 요청은 기본 2회까지예요." },
   { who: "작가", title: "승인과 정산", body: "승인하면 수수료 10%를 뺀 금액이 편집자에게 정산되고, 서로 리뷰를 남겨요." },
 ];
 
@@ -87,12 +88,10 @@ export function ProjectCards({ projects, viewer }: { projects: SampleProject[]; 
             href={`/projects/${p.id}`}
             className="group flex h-full flex-col gap-4 rounded-md border border-zinc-200 bg-white p-5 transition-colors hover:border-zinc-900"
           >
-            <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
-              <span className="rounded bg-status-open px-2 py-1 text-status-open-foreground">모집 중</span>
-              {p.difficulty === "까다로움" && (
-                <span className="rounded border border-zinc-300 px-2 py-[3px] text-zinc-700">{p.difficulty}</span>
-              )}
-              {p.within3Days && <span className="rounded border border-zinc-300 px-2 py-[3px] text-zinc-700">3일 이내</span>}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <StatusBadge status="recruiting" />
+              {p.difficulty === "까다로움" && <OutlineBadge>{p.difficulty}</OutlineBadge>}
+              {p.within3Days && <OutlineBadge>3일 이내</OutlineBadge>}
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-sm text-zinc-600">{p.shootType}</span>
@@ -126,7 +125,7 @@ export function FlowList() {
           key={f.title}
           className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 gap-y-1 border-b border-zinc-200 py-4 sm:grid-cols-[2.25rem_4rem_minmax(0,1fr)]"
         >
-          <span className="pt-0.5 text-sm font-semibold text-zinc-500 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+          <span className="pt-0.5 text-sm font-semibold text-zinc-500 tabular-nums">{i + 1}</span>
           <span className="hidden pt-0.5 text-sm text-zinc-600 sm:block">{f.who}</span>
           <div className="flex flex-col gap-1">
             <span className="font-semibold">
@@ -138,6 +137,37 @@ export function FlowList() {
         </li>
       ))}
     </ol>
+  );
+}
+
+// 섹션 머리: 왼쪽 제목, 오른쪽 조용한 링크 (화면 설계 1-6: 제목은 왼쪽 정렬, 설명 줄은 필요할 때만)
+export function SectionHead({
+  id,
+  title,
+  link,
+  className,
+  children,
+}: {
+  id: string;
+  className?: string;
+  title: string;
+  link?: { href: string; label: string };
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-2", className)}>
+      <div className="flex flex-col gap-2">
+        <h2 id={id} className="text-[1.5rem] leading-[1.25] font-medium text-ink sm:text-[1.9rem]">
+          {title}
+        </h2>
+        {children}
+      </div>
+      {link && (
+        <Link href={link.href} className={quietLink}>
+          {link.label}
+        </Link>
+      )}
+    </div>
   );
 }
 

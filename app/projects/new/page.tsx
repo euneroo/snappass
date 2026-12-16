@@ -17,7 +17,7 @@ export default async function NewProjectPage() {
   const in7 = addDays(today, 7);
   return (
     <PageShell width="form">
-      <PageTitle eyebrow="작가" title="프로젝트 등록" />
+      <PageTitle title="프로젝트 등록" />
       <ProjectForm
         action={createProject}
         mode="create"

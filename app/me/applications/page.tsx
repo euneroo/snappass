@@ -63,7 +63,7 @@ export default async function MyApplicationsPage(props: PageProps<"/me/applicati
   return (
     <PageShell width="narrow">
       {done && <Notice>{done}</Notice>}
-      <PageTitle eyebrow="편집자" title="내 지원 현황" />
+      <PageTitle title="내 지원 현황" />
 
       <div className="mt-6">
         {rows.length === 0 ? (

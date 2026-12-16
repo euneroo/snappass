@@ -59,7 +59,7 @@ export default async function MyProjectsPage(props: PageProps<"/me/projects">) {
   return (
     <PageShell>
       {done && <Notice>{done}</Notice>}
-      <PageTitle eyebrow="작가" title="내 프로젝트">
+      <PageTitle title="내 프로젝트">
         <Link href="/projects/new" className="inline-flex h-11 items-center rounded-md bg-brand px-4 text-[0.95rem] font-semibold text-brand-foreground hover:bg-brand/90">
           프로젝트 등록하기
         </Link>

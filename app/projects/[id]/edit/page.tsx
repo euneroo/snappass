@@ -29,7 +29,7 @@ export default async function EditProjectPage(props: PageProps<"/projects/[id]/e
   if (project.status !== "recruiting") {
     return (
       <PageShell width="form">
-        <PageTitle eyebrow="작가" title="프로젝트 수정" />
+        <PageTitle title="프로젝트 수정" />
         <p className="mt-6 text-[0.95rem] text-zinc-700">모집 중인 프로젝트만 고칠 수 있어요.</p>
       </PageShell>
     );
@@ -37,7 +37,7 @@ export default async function EditProjectPage(props: PageProps<"/projects/[id]/e
 
   return (
     <PageShell width="form">
-      <PageTitle eyebrow="작가" title="프로젝트 수정" />
+      <PageTitle title="프로젝트 수정" />
       <ProjectForm
         action={updateProject.bind(null, id, locked)}
         mode="edit"

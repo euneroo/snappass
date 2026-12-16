@@ -310,7 +310,7 @@ export function ProjectForm({
         </div>
 
         {!locked && rate > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-status-progress-foreground/30 bg-status-progress px-4 py-3 text-[0.95rem] text-status-progress-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#92400e]/30 bg-status-progress px-4 py-3 text-[0.95rem] text-[#92400e]">
             <span>
               표준보다 짧아요. 할증 +{rate * 100}%를 권해요
               {suggested ? ` (추천 예산 ${won(suggested)})` : ""}.

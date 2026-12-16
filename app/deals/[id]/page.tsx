@@ -164,7 +164,9 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
         <StatusBadge status={badge} />
         <h1 className="mt-3 text-[1.6rem] leading-snug font-bold tracking-[-0.03em]">{s.project.title}</h1>
         <p className="mt-2 text-sm text-zinc-600 tabular-nums">
-          {s.client.studio_name ?? s.client.name} ↔ {s.editor.name} · {won(c.amount)} · 납기 {c.work_days}일 · 수정 {c.revision_limit}회
+          작가 {s.client.studio_name ?? s.client.name}, 편집자 {s.editor.name}
+          <br />
+          {won(c.amount)}, 납기 {c.work_days}일, 수정 {c.revision_limit}회
         </p>
         {!cancelled && (
           <ol className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="거래 단계">
@@ -194,8 +196,8 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
       </section>
 
       {c.originals_url && (
-        <section aria-labelledby="org-h" className="mt-8 rounded-md border border-zinc-200 bg-white px-5 py-4">
-          <h2 id="org-h" className="font-bold">원본 사진</h2>
+        <section aria-labelledby="org-h" className="mt-8 border-t border-zinc-200 pt-5">
+          <h2 id="org-h" className="text-lg font-bold tracking-[-0.02em]">원본 사진</h2>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[0.95rem]">
             <a href={c.originals_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline underline-offset-4">
               원본 링크 열기
@@ -215,9 +217,9 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
           <h2 id="dlv-h" className="text-lg font-bold tracking-[-0.02em]">
             납품 기록 <span className="text-sm font-normal text-zinc-600">수정 요청 {used}/{c.revision_limit}회 사용</span>
           </h2>
-          <ol className="mt-3 divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white">
+          <ol className="mt-3 divide-y divide-zinc-200 border-y border-zinc-200">
             {deliveries!.map((d) => (
-              <li key={d.id} className="px-5 py-4 text-[0.95rem]">
+              <li key={d.id} className="py-4 text-[0.95rem]">
                 <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span className="font-semibold">{d.round}차</span>
                   <span className="text-sm text-zinc-600">{fmtTime(d.created_at)}</span>
@@ -228,7 +230,7 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
                 {d.message && <p className="mt-2 whitespace-pre-line text-zinc-800">{d.message}</p>}
                 {d.revision_request && (
                   <p className="mt-3 border-l-2 border-zinc-300 pl-3 text-zinc-700">
-                    <span className="text-sm text-zinc-500">수정 요청 · {fmtTime(d.revision_requested_at!)}</span>
+                    <span className="text-sm text-zinc-500">수정 요청 {fmtTime(d.revision_requested_at!)}</span>
                     <br />
                     {d.revision_request}
                   </p>
@@ -242,12 +244,16 @@ export default async function DealPage(props: PageProps<"/deals/[id]">) {
       {(reviews?.length ?? 0) > 0 && (
         <section aria-labelledby="rev-h" className="mt-8">
           <h2 id="rev-h" className="text-lg font-bold tracking-[-0.02em]">리뷰</h2>
-          <ul className="mt-3 flex flex-col gap-3">
+          <ul className="mt-3 divide-y divide-zinc-200 border-y border-zinc-200">
             {[myReview, otherReview].filter(Boolean).map((r) => (
-              <li key={r!.reviewer_id} className="rounded-md border border-zinc-200 bg-white px-5 py-4 text-[0.95rem]">
+              <li key={r!.reviewer_id} className="py-4 text-[0.95rem]">
                 <p className="text-sm text-zinc-600">
-                  {r!.reviewer_id === me.id ? "내가 쓴 리뷰" : `${isClient ? "편집자" : "작가"}가 쓴 리뷰`} · 별점 {r!.rating}
-                  {r!.tags?.length ? ` · ${r!.tags.join(", ")}` : ""}
+                  <span className="font-medium text-zinc-800">{r!.reviewer_id === me.id ? "내가 쓴 리뷰" : `${isClient ? "편집자" : "작가"}가 쓴 리뷰`}</span>
+                  <span className="ml-2 text-zinc-900" aria-label={`별점 ${r!.rating}점`}>
+                    {"★".repeat(r!.rating)}
+                    <span className="text-zinc-300">{"★".repeat(5 - r!.rating)}</span>
+                  </span>
+                  {r!.tags?.length ? <span className="ml-2">{r!.tags.join(", ")}</span> : null}
                 </p>
                 <p className="mt-2 whitespace-pre-line">{r!.content}</p>
               </li>
