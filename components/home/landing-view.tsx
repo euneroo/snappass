@@ -46,32 +46,40 @@ export function LandingView({ projects }: { projects: SampleProject[] }) {
           />
           {/* 글과 버튼을 사진 위쪽 빈 벽에 모은다. 아래쪽 손(메모리카드)을 가리지 않게 (12/16 사용자 요청) */}
           <div className="mx-auto flex h-full max-w-6xl flex-col items-center px-5 pt-[5svh] text-center sm:pt-[12svh] md:px-8 lg:pt-[14svh]">
-            <div className="flex flex-col items-center gap-3">
-              <h1 className="text-[1.75rem] leading-[1.25] font-medium text-ink sm:text-[2.5rem]">
+            <div className="flex flex-col items-center gap-4 sm:gap-5">
+              <h1 className="text-[2rem] leading-[1.2] font-medium tracking-[-0.01em] text-ink sm:text-[2.75rem] lg:text-[3rem]">
                 보정은 맡기고,<br className="sm:hidden" /> 촬영에 집중하세요
               </h1>
-              <p className="max-w-xl text-[0.95rem] leading-relaxed text-[#393c41]">
+              <p className="max-w-xl text-[0.9375rem] leading-[1.7] text-[#393c41] sm:text-base">
                 웨딩 작가와 보정 편집자를 잇는 웨딩 보정 외주 플랫폼
                 <br />
                 손 많이 가는 디테일 보정을 계약서와 선결제로 안심하고 맡기세요
               </p>
             </div>
             <div className="mt-6 flex w-full max-w-[22rem] gap-2 sm:mt-8 sm:w-auto sm:max-w-none sm:gap-5 [&>a]:flex-1 [&>a]:px-3 [&>a]:whitespace-nowrap sm:[&>a]:flex-none sm:[&>a]:px-6">
-              <Link href="/login" className={primary}>
-                가입하고 시작하기
+              {/* 첫 화면은 작가에게 말한다. 가입 뒤 역할을 고르면 바로 프로젝트 등록(AI 견적)으로 (12/16 사용자 결정) */}
+              <Link href="/login?mode=signup&next=/projects/new" className={primary}>
+                보정 맡기기
               </Link>
               <Link href="/editors" className={secondary}>
                 보정 비교 보기
               </Link>
             </div>
+            {/* 편집자 입구는 버튼보다 한 단계 낮게, 글자 링크로 (12/16 사용자 결정) */}
+            <p className="mt-5 text-[0.8125rem] text-[#5c5e62] sm:text-[0.875rem]">
+              보정 편집자로 일하고 싶다면
+              <Link href="/login?mode=signup&next=/projects" className="ml-2.5 font-medium text-ink underline underline-offset-4 hover:no-underline">
+                편집자로 가입하기
+              </Link>
+            </p>
           </div>
         </section>
 
         {/* 디테일 보정 예시 (차별화 1, CMP-07): 톤은 작가·AI가, 손 많이 가는 디테일은 편집자가 */}
         <section aria-labelledby="compare-heading" className="bg-[#f4f4f4]">
-          <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 lg:py-28">
+          <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20 lg:py-28">
             <SectionHead id="compare-heading" title="톤은 AI가, 디테일은 편집자가" link={{ href: "/editors", label: "편집자별 보정 비교" }} />
-            <div className="mt-10">
+            <div className="mt-10 lg:mt-14">
               <DetailFix
                 original="/samples/detail-dress-original.jpg"
                 edited="/samples/detail-dress-edited.jpg"
@@ -84,9 +92,9 @@ export function LandingView({ projects }: { projects: SampleProject[] }) {
 
         {/* 거래 순서 (차별화 2·3은 1단계 AI 견적, 4단계 사진 계약서) */}
         <section aria-labelledby="flow-heading">
-          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16 lg:py-28">
+          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:px-8 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16 lg:py-28">
             <SectionHead id="flow-heading" title="거래 순서" className="self-start lg:sticky lg:top-10">
-              <p className="max-w-[22rem] text-[0.9375rem] leading-[1.7] text-[#393c41]">결제한 돈은 작가가 결과물을 승인할 때까지 플랫폼이 보관해요.</p>
+              <p className="max-w-[22rem] text-[0.9375rem] leading-[1.75] text-[#393c41] sm:text-base">결제한 돈은 작가가 결과물을 승인할 때까지 플랫폼이 보관해요.</p>
             </SectionHead>
             <FlowList />
           </div>
@@ -94,9 +102,9 @@ export function LandingView({ projects }: { projects: SampleProject[] }) {
 
         {/* 모집 중인 프로젝트와 검색 (SRCH-01) */}
         <section aria-labelledby="projects-heading" className="bg-[#f4f4f4]">
-          <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 lg:py-28">
+          <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20 lg:py-28">
             <SectionHead id="projects-heading" title="모집 중인 프로젝트" link={{ href: "/projects", label: "전체 보기" }} />
-            <div className="mt-10">
+            <div className="mt-10 lg:mt-14">
               <SearchBlock />
             </div>
             <ProjectCards projects={projects} viewer="guest" />

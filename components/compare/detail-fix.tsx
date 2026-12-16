@@ -50,7 +50,7 @@ function Photo({ url, label, points }: { url: string; label: string; points: Det
           <Marker key={p.label} n={i + 1} x={p.x} y={p.y} />
         ))}
       </div>
-      <figcaption className="mt-2 text-sm font-semibold text-[#171a20]">{label}</figcaption>
+      <figcaption className="mt-2.5 text-sm font-medium text-[#171a20]">{label}</figcaption>
     </figure>
   );
 }
@@ -63,11 +63,11 @@ export function DetailFix({ original, edited, points, zoom = 4, caption }: Props
         <Photo url={edited} label="보정본" points={points} />
       </div>
 
-      <ol className="flex flex-col gap-4">
+      <ol className="flex flex-col gap-6">
         {points.map((p, i) => (
           <li key={p.label} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2">
             <span className="flex size-6 items-center justify-center rounded-full bg-[#171a20] text-xs font-semibold text-white">{i + 1}</span>
-            <p className="self-center text-[0.9375rem] font-semibold text-[#171a20]">{p.label}</p>
+            <p className="self-center text-base leading-snug font-semibold text-[#171a20]">{p.label}</p>
             <div className="col-start-2 grid grid-cols-2 gap-2">
               {[
                 { url: original, text: p.before },
@@ -80,13 +80,13 @@ export function DetailFix({ original, edited, points, zoom = 4, caption }: Props
                     className="aspect-[2/1] rounded-md bg-no-repeat"
                     style={zoomStyle(side.url, p, zoom)}
                   />
-                  <p className="mt-1 text-xs text-[#5c5e62]">{side.text}</p>
+                  <p className="mt-1.5 text-[0.8125rem] leading-snug text-[#5c5e62]">{side.text}</p>
                 </div>
               ))}
             </div>
           </li>
         ))}
-        {caption && <li className="text-xs leading-relaxed text-[#5c5e62]">{caption}</li>}
+        {caption && <li className="text-[0.8125rem] leading-relaxed text-[#5c5e62]">{caption}</li>}
       </ol>
     </div>
   );

@@ -94,11 +94,11 @@ export function ProjectCards({ projects, viewer }: { projects: SampleProject[]; 
         <li key={p.id} className="border-b border-[#d0d1d2]">
           <Link
             href={`/projects/${p.id}`}
-            className="group grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-6 gap-y-1 py-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_9.5rem_9rem] lg:items-center lg:gap-x-8"
+            className="group grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-6 gap-y-1 py-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_9.5rem_9rem] lg:items-center lg:gap-x-8"
           >
             <div className="col-span-2 flex min-w-0 flex-col gap-1 lg:col-span-1">
               <span className="text-[0.8125rem] text-[#5c5e62]">{p.shootType}</span>
-              <h3 className="text-[1.0625rem] leading-snug font-semibold text-ink group-hover:underline group-hover:underline-offset-4">
+              <h3 className="text-[1.125rem] leading-snug font-semibold text-ink group-hover:underline group-hover:underline-offset-4">
                 {p.title}
               </h3>
             </div>
@@ -130,16 +130,16 @@ export function FlowList() {
       {FLOW.map((f, i) => (
         <li
           key={f.title}
-          className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 gap-y-1 border-b border-[#e4e4e4] py-5 sm:grid-cols-[2.5rem_4.5rem_minmax(0,1fr)]"
+          className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 gap-y-1 border-b border-[#e4e4e4] py-6 sm:grid-cols-[2.5rem_4.5rem_minmax(0,1fr)]"
         >
-          <span className="text-[1.0625rem] leading-snug font-semibold text-ink tabular-nums">{i + 1}</span>
-          <span className="hidden pt-0.5 text-[0.875rem] text-[#5c5e62] sm:block">{f.who}</span>
-          <div className="flex max-w-[38rem] flex-col gap-1.5">
-            <span className="text-[1.0625rem] leading-snug font-semibold text-ink">
+          <span className="text-[1.125rem] leading-snug font-semibold text-ink tabular-nums">{i + 1}</span>
+          <span className="hidden pt-1 text-[0.875rem] text-[#5c5e62] sm:block">{f.who}</span>
+          <div className="flex max-w-[38rem] flex-col gap-2">
+            <span className="text-[1.125rem] leading-snug font-semibold text-ink">
               <span className="font-normal text-[#5c5e62] sm:hidden">{f.who} </span>
               {f.title}
             </span>
-            <span className="text-[0.9375rem] leading-[1.7] text-[#393c41]">{f.body}</span>
+            <span className="text-[0.9375rem] leading-[1.75] text-[#393c41] sm:text-base">{f.body}</span>
           </div>
         </li>
       ))}
@@ -163,8 +163,8 @@ export function SectionHead({
 }) {
   return (
     <div className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-2", className)}>
-      <div className="flex flex-col gap-2">
-        <h2 id={id} className="text-[1.625rem] leading-[1.3] font-medium text-ink sm:text-[2rem]">
+      <div className="flex flex-col gap-3">
+        <h2 id={id} className="text-[1.75rem] leading-[1.25] font-medium text-ink sm:text-[2.25rem]">
           {title}
         </h2>
         {children}
