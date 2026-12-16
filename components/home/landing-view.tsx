@@ -45,11 +45,23 @@ export function LandingView({ projects }: { projects: SampleProject[] }) {
             quality={90}
             className="-z-10 object-cover object-[52%_50%] sm:object-[60%_50%]"
           />
-          {/* 글 뒤에 흰 빛(진하게, 12/17 사용자 선택. 세로를 짧게 해 손 위에서 끝낸다. PC는 사진 속 왼쪽 창틀 기둥(약 20~29%)에서 서서히 밝아지고 오른쪽 벽 모서리(약 85%)에서 끊긴다): 사진 위에 글이 떠 보이지 않게, 창문 빛이 글 쪽으로 퍼진 것처럼. 아래쪽 손은 건드리지 않는다 (12/17 사용자 요청) */}
+          {/* 글 뒤에 흰 빛 (12/17 사용자 선택): 사진 위에 글이 떠 보이지 않게, 창문 빛이 글 쪽으로 퍼진 것처럼.
+              세로는 글 묶음 바로 아래에서 끝나 손은 건드리지 않는다. 휴대폰은 섹션 전체 기준 */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_27%_at_50%_27%,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.7)_55%,rgba(255,255,255,0)_100%)] sm:right-[15%] sm:left-[20%] sm:bg-[radial-gradient(ellipse_80%_20%_at_45%_30%,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.7)_55%,rgba(255,255,255,0)_100%)] sm:[mask-image:linear-gradient(to_right,transparent,black_13%,black_96%,transparent)]"
-          />
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_27%_at_50%_27%,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.7)_55%,rgba(255,255,255,0)_100%)] sm:bg-none"
+          >
+            {/* PC: 흰 빛을 화면이 아니라 "사진" 기준으로 둔다. 화면 비율마다 사진이 잘리는 위치가 달라
+                화면 %로 두면 벽 모서리를 넘어 튀어나온다 (12/17 사용자 지적).
+                아래 상자는 위 Image(object-cover, 가로 60% 기준, 사진 2720×1380 = 1.971:1)가 그려지는 자리와 똑같다.
+                사진 기준 위치: 왼쪽 창틀 기둥 약 25~33%, 오른쪽 벽 모서리 약 81.4% */}
+            <div className="absolute inset-0 hidden overflow-hidden [container-type:size] sm:block">
+              <div className="absolute top-[calc((100cqh-max(100cqh,50.74cqw))*0.5)] left-[calc((100cqw-max(100cqw,197.1cqh))*0.6)] h-[max(100cqh,50.74cqw)] w-[max(100cqw,197.1cqh)]">
+                {/* 창틀 기둥(25%부터)에 걸쳐 서서히 밝아지고, 벽 모서리(81.4%)보다 앞(80.5%)에서 다 사라진다 */}
+                <div className="absolute inset-y-0 right-[19.5%] left-[24.9%] bg-[radial-gradient(ellipse_80%_20%_at_45%_30%,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.7)_55%,rgba(255,255,255,0)_100%)] [mask-image:linear-gradient(to_right,transparent,black_13%,black_86%,transparent)]" />
+              </div>
+            </div>
+          </div>
           {/* 글과 버튼을 사진 위쪽 빈 벽에 모은다. 아래쪽 손(메모리카드)을 가리지 않게 (12/16 사용자 요청) */}
           <div className="mx-auto flex h-full max-w-6xl flex-col items-center px-5 pt-[5svh] text-center sm:pt-[12svh] md:px-8 lg:pt-[14svh]">
             <div className="flex flex-col items-center gap-4 sm:gap-5">
