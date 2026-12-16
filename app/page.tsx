@@ -7,7 +7,6 @@ import { clientTasks, editorTasks, type HomeTask } from "@/lib/home-tasks";
 import { deadlineLabel } from "@/lib/dates";
 import { labelOf, SHOOT_TYPE_OPTIONS } from "@/lib/labels";
 import { recommendProjects, recruitingSoon, type ProjectRow } from "@/lib/projects";
-import { DETAIL_FOCUS, getEditTiles, getSamplePhotos } from "@/lib/samples";
 import { createClient } from "@/lib/supabase/server";
 
 // 홈 (IA 홈). 로그인 전에는 랜딩 페이지, 로그인 뒤에는 역할별 홈: 맨 위에 내 할 일 (AUTH-06, AUTH-09, PRD 결정 기록 2026-12-16)
@@ -64,12 +63,6 @@ export default async function Home() {
     return <HomeView viewer={viewer} unread={unread} projects={projects} tasks={tasks} needsProfile={needsProfile} needsSamples={needsSamples} />;
   }
 
-  // 랜딩의 보정 비교: 본식 스냅 원본과 보정본 3장 (CMP-03, CMP-06)
-  const photo = (await getSamplePhotos()).find((p) => p.shoot_type === "ceremony");
-  const compare = photo
-    ? { original: { url: photo.preview_url, title: photo.title }, tiles: await getEditTiles(photo.id), focus: DETAIL_FOCUS.ceremony }
-    : undefined;
-
   // 로그인 전에는 랜딩 페이지 (AUTH-09)
-  return <LandingView projects={projects} compare={compare} />;
+  return <LandingView projects={projects} />;
 }

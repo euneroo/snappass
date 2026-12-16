@@ -7,7 +7,7 @@
 
 ## 1. 프로젝트 개요
 
-- **한 줄 정의:** 혼자 또는 소규모로 일하는 웨딩 작가가, 내 보정 스타일에 맞는 편집자를 찾아 시간이 많이 드는 인물보정을 안심하고 맡기는 플랫폼.
+- **한 줄 정의:** 혼자 또는 소규모로 일하는 웨딩 작가가, 색감과 셀렉 같은 판단은 직접 하고 잡티·잔머리·드레스·소품처럼 손 많이 가는 디테일 보정을 편집자에게 안심하고 맡기는 플랫폼. (12/16에 "스타일 맞는 편집자 고르기"에서 바꿈, PRD v0.16)
 - **사용자:** 작가(의뢰인)와 편집자(프리랜서). 한 계정에 역할 하나.
 - **성격:** 코드잇 개인 과제. 과제 RFP(프리랜서 매칭 플랫폼)를 웨딩 보정 외주에 맞춰 바꿨다.
 - **차별화 3가지:** 표준 원본 보정 비교, 보정 특화 AI 견적, 사진 특화 계약서.
@@ -55,13 +55,13 @@ snappass/
 ├─ components/
 │  ├─ ui/                       shadcn/ui 컴포넌트 (`npx shadcn@latest add 이름`으로 추가)
 │  ├─ home/                     landing-view.tsx(로그인 전 랜딩), home-view.tsx(로그인 뒤 역할별 홈), parts.tsx(둘이 같이 쓰는 조각), sample.ts(/design 미리보기용 예시)
-│  ├─ compare/                  보정 비교 작업면(전체 ⇄ 얼굴 확대)
+│  ├─ compare/                  보정 비교 작업면(전체 ⇄ 디테일 확대), detail-fix.tsx(랜딩의 원본 ↔ 보정본 + 고친 곳 표시)
 │  ├─ avatar.tsx                프로필 사진
 │  ├─ page-shell.tsx            헤더 + 본문 틀, 안내 줄, 빈 상태
 │  ├─ project-bits.tsx          상태 배지, 프로젝트 목록 한 줄
 │  └─ site-header.tsx           역할별 헤더 메뉴
 ├─ lib/                       ← 공통 함수: `supabase/`(서버·브라우저 클라이언트), `auth.ts`(지금 로그인한 사람), `paths.ts`, `labels.ts`(열거형 화면 이름), `projects.ts`(프로젝트 읽기), `money.ts`(표준 작업일·할증·수수료), `dates.ts`(한국 시간 날짜), `tax.ts`(원천징수 안내), `toss.ts`(토스 승인, 서버 전용), `errors.ts`(오류 문구 다듬기), `supabase/admin.ts`(비밀 키 클라이언트, 결제 승인과 AI 견적 하루 횟수 세기에만), `samples.ts`(표준 원본·보정본 읽기, 얼굴 확대 위치), `ai-estimate.ts`(AI 견적, 서버 전용), `home-tasks.ts`(로그인 뒤 홈의 할 일), `shrink-image.ts`(올리기 전 사진 줄이기)
-├─ scripts/                   ← `seed-accounts.mjs`: 테스트 계정과 예시 프로젝트 (`npm run seed:accounts`), `seed-samples.mjs`: 표준 원본·시연용 보정본 (`npm run seed:samples`, AI 키 필요. 만든 사진은 `.seed-cache/`에 두고 다시 쓴다), `seed-demo.mjs`: 시연 데이터 (`npm run seed:demo`), `reset-demo.mjs`: 시연 뒤 되돌리기 (`npm run reset:demo -- --yes`)
+├─ scripts/                   ← `seed-accounts.mjs`: 테스트 계정과 예시 프로젝트 (`npm run seed:accounts`), `seed-samples.mjs`: 표준 원본·시연용 보정본 (`npm run seed:samples`, AI 키 필요. 만든 사진은 `.seed-cache/`에 두고 다시 쓴다), `make-landing-detail.mjs`: 랜딩 디테일 보정 예시(신부 드레스 뒷모습, 손과 반지 장면도 있음, AI 키 필요), `seed-demo.mjs`: 시연 데이터 (`npm run seed:demo`), `reset-demo.mjs`: 시연 뒤 되돌리기 (`npm run reset:demo -- --yes`)
 ├─ supabase/                  ← DB: `migrations/`(SQL), `seed.sql`, `tests/`(`npm run test:db`)
 ├─ components.json            ← shadcn 설정
 ├─ public/                    ← 앱에서 쓰는 정적 파일. `samples/`: 표준 원본 미리보기 4장(AI 가상 인물, 50KB 안팎). 고화질 원본은 Storage에

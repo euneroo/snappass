@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Lighttable, type LighttableTile } from "@/components/compare/lighttable";
+import { DetailFix, type DetailPoint } from "@/components/compare/detail-fix";
 import { SiteHeader } from "@/components/site-header";
 import { FlowList, inkButton, plainButton, ProjectCards, SearchBlock, SectionHead, SiteFooter } from "./parts";
 import type { SampleProject } from "./sample";
@@ -10,22 +10,28 @@ import type { SampleProject } from "./sample";
 // 방향 (화면 설계 2-0, 2026-12-14): Tesla DESIGN.md의 규칙을 빌려 온다.
 // 화면 하나에 메시지 하나, 사진이 주인공, 그림자·테두리·그라데이션 없음, 제목은 굵기 500, 버튼은 둘까지·모서리 4px.
 // 2026-12-16: 카드 3칸과 마지막 시작 칸을 빼고, 섹션 제목을 왼쪽 정렬로 (화면 설계 1-6, 2-0). 차별화 2·3은 거래 순서 안에.
+// 2026-12-16: 서비스 뜻을 "손 많이 가는 디테일 보정을 맡긴다"로 (PRD v0.16). 보정 비교 칸은 원본 ↔ 보정본 + 고친 곳 표시 (CMP-07).
 
 const primary = inkButton;
 const secondary = plainButton;
 
-export function LandingView({
-  projects,
-  compare,
-}: {
-  projects: SampleProject[];
-  compare?: { original: { url: string; title: string }; tiles: LighttableTile[]; focus: { x: number; y: number; scale: number } };
-}) {
+// 고친 곳 (사진 안 위치 %). 사진은 scripts/make-landing-detail.mjs로 만든다
+// 신부 전신 뒷모습 (얼굴 없음): 웨딩 보정에서 손이 많이 가는 드레스와 배경 정리 (2026-12-16)
+const DETAIL_POINTS: DetailPoint[] = [
+  { label: "비상구 표시", before: "벽에 걸린 초록 비상구 표시", after: "지움", x: 27.5, y: 10.5 },
+  { label: "치마 주름", before: "구겨진 새틴 주름", after: "매끈하게 폄", x: 62, y: 66 },
+  { label: "바닥 전선", before: "바닥에 늘어진 전선", after: "지움", x: 88, y: 63 },
+  { label: "드레스 얼룩", before: "끌린 자락의 얼룩", after: "깨끗한 흰 자락", x: 19.5, y: 90 },
+];
+
+export function LandingView({ projects }: { projects: SampleProject[] }) {
   return (
     <div className="flex min-h-full flex-1 flex-col bg-white text-ink">
+      {/* 헤더는 사진과 떼어 흰 바탕으로 둔다 (12/16 사용자 요청: 사진이 메뉴 줄까지 올라오면 어색함) */}
+      <SiteHeader viewer="guest" />
       <main className="flex-1">
-        {/* 첫 화면: 화면 높이 전체를 사진으로. 헤더는 사진 위에 떠 있다 */}
-        <section className="relative isolate h-[100svh] min-h-[36rem] overflow-hidden">
+        {/* 첫 화면: 헤더 아래 남은 화면 높이 전체를 사진으로. 4.3125rem = 헤더 높이 68px + 아래 줄 1px */}
+        <section className="relative isolate h-[calc(100svh-4.3125rem)] min-h-[32rem] overflow-hidden">
           <Image
             src="/brand/hand-off.jpg"
             alt="한 사람이 다른 사람에게 메모리카드를 건네는 손"
@@ -38,8 +44,8 @@ export function LandingView({
             quality={90}
             className="-z-10 object-cover object-[52%_50%] sm:object-[60%_50%]"
           />
-          <SiteHeader viewer="guest" overlay />
-          <div className="mx-auto flex h-full max-w-6xl flex-col items-center justify-between px-5 pt-[22svh] pb-[7svh] text-center md:px-8 lg:pt-[18svh]">
+          {/* 글과 버튼을 사진 위쪽 빈 벽에 모은다. 아래쪽 손(메모리카드)을 가리지 않게 (12/16 사용자 요청) */}
+          <div className="mx-auto flex h-full max-w-6xl flex-col items-center px-5 pt-[5svh] text-center sm:pt-[12svh] md:px-8 lg:pt-[14svh]">
             <div className="flex flex-col items-center gap-3">
               <h1 className="text-[1.75rem] leading-[1.25] font-medium text-ink sm:text-[2.5rem]">
                 보정은 맡기고,<br className="sm:hidden" /> 촬영에 집중하세요
@@ -47,10 +53,10 @@ export function LandingView({
               <p className="max-w-xl text-[0.95rem] leading-relaxed text-[#393c41]">
                 웨딩 작가와 보정 편집자를 잇는 웨딩 보정 외주 플랫폼
                 <br />
-                스타일에 맞는 편집자를 고르고, 계약서와 선결제로 안심하고 거래하세요
+                손 많이 가는 디테일 보정을 계약서와 선결제로 안심하고 맡기세요
               </p>
             </div>
-            <div className="flex w-full max-w-[20rem] flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:gap-5">
+            <div className="mt-6 flex w-full max-w-[22rem] gap-2 sm:mt-8 sm:w-auto sm:max-w-none sm:gap-5 [&>a]:flex-1 [&>a]:px-3 [&>a]:whitespace-nowrap sm:[&>a]:flex-none sm:[&>a]:px-6">
               <Link href="/login" className={primary}>
                 가입하고 시작하기
               </Link>
@@ -61,21 +67,18 @@ export function LandingView({
           </div>
         </section>
 
-        {/* 표준 원본 보정 비교 (차별화 1): 설명 대신 실제 데이터로 */}
+        {/* 디테일 보정 예시 (차별화 1, CMP-07): 톤은 작가·AI가, 손 많이 가는 디테일은 편집자가 */}
         <section aria-labelledby="compare-heading" className="bg-[#f4f4f4]">
           <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 lg:py-28">
-            <SectionHead id="compare-heading" title="표준 원본 보정 비교" link={{ href: "/editors", label: "촬영 종류별로 더 보기" }} />
-            {compare && compare.tiles.length > 0 && (
-              <div className="mt-10">
-                <Lighttable
-                  original={compare.original}
-                  tiles={compare.tiles.slice(0, 3)}
-                  focus={compare.focus}
-                  tabs={<span className="font-semibold">본식 스냅</span>}
-                  caption="원본은 AI로 만든 가상 인물이고, 얼굴이 나오지 않게 뒷모습으로 만들었어요. 보정본은 시연용 예시예요."
-                />
-              </div>
-            )}
+            <SectionHead id="compare-heading" title="톤은 AI가, 디테일은 편집자가" link={{ href: "/editors", label: "편집자별 보정 비교" }} />
+            <div className="mt-10">
+              <DetailFix
+                original="/samples/detail-dress-original.jpg"
+                edited="/samples/detail-dress-edited.jpg"
+                points={DETAIL_POINTS}
+                caption="사진은 AI로 만든 가상 인물이에요. 보정본은 시연용 예시예요."
+              />
+            </div>
           </div>
         </section>
 

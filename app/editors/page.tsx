@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "편집자 · 보정 비교 · 스냅패스",
-  description: "같은 표준 원본을 편집자마다 보정한 결과를 나란히 비교해요.",
+  description: "같은 표준 원본으로 편집자마다 손 많이 가는 디테일을 어떻게 처리했는지 확인해요.",
 };
 
 type EditorRow = {
