@@ -82,11 +82,13 @@ npm run dev                  # http://localhost:3000
 npm run seed:accounts   # 테스트 계정 4개와 예시 프로젝트 (SUPABASE_SECRET_KEY, SEED_PASSWORD 필요)
 npm run seed:samples    # 표준 원본 4장(AI 가상 인물, 뒷모습)과 편집자 3명의 시연용 보정본 (AI_GATEWAY_API_KEY 필요)
 npm run seed:demo       # 시연 데이터: 작가 2번째 계정, 모집 프로젝트, 완료 거래 3건과 리뷰, 지원자 3명, 진행 중 거래 2건
+npm run reset:demo      # 시연 뒤 되돌리기: 바꿀 것을 보여주기만. 실제로 하려면 npm run reset:demo -- --yes
 ```
 
 - `seed:samples`는 만든 원본을 `.seed-cache/`에 두고 다시 씁니다. 두 번째부터는 AI를 부르지 않습니다.
 - 표준 원본은 모두 AI로 만든 가상 인물이고, 얼굴이 드러나지 않는 뒷모습·전신 구도입니다. 실제 인물 사진은 쓰지 않습니다.
 - 두 스크립트 모두 여러 번 돌려도 같은 결과가 됩니다.
+- `reset:demo -- --yes`는 시연에서 바뀐 것을 시연 시작 상태로 되돌리고 `seed:demo`를 다시 돌립니다. 새로 가입한 `@snappass.test` 계정과 그 프로젝트를 지웁니다. `@snappass.test`가 아닌 계정의 데이터는 건드리지 않습니다.
 
 ### 4. DB 테스트
 

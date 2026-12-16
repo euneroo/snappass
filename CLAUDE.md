@@ -61,7 +61,7 @@ snappass/
 │  ├─ project-bits.tsx          상태 배지, 프로젝트 목록 한 줄
 │  └─ site-header.tsx           역할별 헤더 메뉴
 ├─ lib/                       ← 공통 함수: `supabase/`(서버·브라우저 클라이언트), `auth.ts`(지금 로그인한 사람), `paths.ts`, `labels.ts`(열거형 화면 이름), `projects.ts`(프로젝트 읽기), `money.ts`(표준 작업일·할증·수수료), `dates.ts`(한국 시간 날짜), `tax.ts`(원천징수 안내), `toss.ts`(토스 승인, 서버 전용), `errors.ts`(오류 문구 다듬기), `supabase/admin.ts`(비밀 키 클라이언트, 결제 승인과 AI 견적 하루 횟수 세기에만), `samples.ts`(표준 원본·보정본 읽기, 얼굴 확대 위치), `ai-estimate.ts`(AI 견적, 서버 전용), `shrink-image.ts`(올리기 전 사진 줄이기)
-├─ scripts/                   ← `seed-accounts.mjs`: 테스트 계정과 예시 프로젝트 (`npm run seed:accounts`), `seed-samples.mjs`: 표준 원본·시연용 보정본 (`npm run seed:samples`, AI 키 필요. 만든 사진은 `.seed-cache/`에 두고 다시 쓴다)
+├─ scripts/                   ← `seed-accounts.mjs`: 테스트 계정과 예시 프로젝트 (`npm run seed:accounts`), `seed-samples.mjs`: 표준 원본·시연용 보정본 (`npm run seed:samples`, AI 키 필요. 만든 사진은 `.seed-cache/`에 두고 다시 쓴다), `seed-demo.mjs`: 시연 데이터 (`npm run seed:demo`), `reset-demo.mjs`: 시연 뒤 되돌리기 (`npm run reset:demo -- --yes`)
 ├─ supabase/                  ← DB: `migrations/`(SQL), `seed.sql`, `tests/`(`npm run test:db`)
 ├─ components.json            ← shadcn 설정
 ├─ public/                    ← 앱에서 쓰는 정적 파일. `samples/`: 표준 원본 미리보기 4장(AI 가상 인물, 50KB 안팎). 고화질 원본은 Storage에

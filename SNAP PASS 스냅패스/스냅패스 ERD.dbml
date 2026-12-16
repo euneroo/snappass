@@ -1,4 +1,5 @@
-// 스냅패스 ERD v0.6 - dbdiagram.io 에 그대로 붙여넣기
+// 스냅패스 ERD v0.8 - dbdiagram.io 에 그대로 붙여넣기
+// v0.7·v0.8 (2026-12-15): contracts.originals_url, originals_shared_at 추가 (원본 링크, 납기 다시 세기). 자세한 내용은 스냅패스 ERD.md
 // 금액은 모두 원 단위 정수
 // v0.3 (2026-12-09, 상태 규칙표 v0.5 반영)
 //  - contracts: project_id, application_id 의 단순 유일 제약 제거 → "취소되지 않은 계약은 하나만" (부분 유일 인덱스)
