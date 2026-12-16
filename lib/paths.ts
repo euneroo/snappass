@@ -3,6 +3,15 @@
 export function safeNext(value: unknown, fallback = "/"): string {
   if (typeof value !== "string") return fallback;
   if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return fallback;
+  // 브라우저와 URL 해석기는 주소 속 탭·줄바꿈을 지우고 \를 /로 읽는다. "/\t/다른사이트"가 "//다른사이트"가 되지 않게 막는다 (검수 2026-12-16 이슈 1)
+  if (/[\u0000-\u001F\u007F\\]/.test(value)) return fallback;
+  // 마지막 확인: 풀어 본 주소가 같은 사이트인지
+  const base = "https://snappass.invalid";
+  try {
+    if (new URL(value, base).origin !== base) return fallback;
+  } catch {
+    return fallback;
+  }
   return value;
 }
 

@@ -12,6 +12,21 @@ const nextConfig: NextConfig = {
   // Cache Components는 끈다 (2026-12-11 결정). 로그인 정보를 읽는 화면마다 Suspense가 필요해
   // 과제 일정에 부담이 된다. partialPrefetching은 Cache Components가 있어야 해서 함께 뺐다.
   // 다음 메이저 버전에서는 기본으로 켜진다고 하니, 업그레이드할 때 다시 본다.
+  // 보안 헤더 (검수 2026-12-16 이슈 2). 다른 사이트가 스냅패스를 iframe에 넣지 못하게 한다(서명·결제 화면 클릭재킹).
+  // 'self'로 둔다: PC 토스 결제창(iframe)이 끝나고 우리 성공 주소를 그 안에서 열어도 막히지 않게. 다른 사이트는 막힌다
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {
