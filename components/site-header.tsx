@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import { MobileMenu } from "@/components/mobile-menu";
 import { HeaderLink, NavLinks } from "@/components/nav-link";
 import { cn } from "@/lib/utils";
@@ -40,8 +40,8 @@ export function SiteHeader({
   return (
     <header className={overlay ? "absolute inset-x-0 top-0 z-10 bg-transparent" : "border-b border-zinc-200 bg-white"}>
       <div className="mx-auto flex max-w-6xl items-center gap-x-4 px-5 py-3 md:gap-x-8 md:px-8">
-        <Link href="/" className="flex items-center py-1.5">
-          <Image src="/brand/logo.png" alt="snap pass 스냅패스 홈" width={739} height={522} className="h-9 w-auto" />
+        <Link href="/" className="flex min-h-11 shrink-0 items-center">
+          <BrandLogo compact />
         </Link>
 
         <nav

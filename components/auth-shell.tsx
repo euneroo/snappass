@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 
 // 로그인·역할 선택처럼 메뉴가 필요 없는 화면의 틀. 랜딩과 같은 규칙(흰 바탕, 먹색, 로고 이미지).
 // photo를 켜면 큰 화면에서 왼쪽 절반에 랜딩 첫 사진을 둔다 (로그인 화면).
@@ -22,8 +23,8 @@ export function AuthShell({ children, photo = false }: { children: React.ReactNo
         <div className={photo ? "flex flex-1 flex-col" : "flex flex-1 flex-col lg:col-span-2"}>
           <header>
             <div className="mx-auto flex max-w-6xl items-center px-5 py-3 md:px-8">
-              <Link href="/" className="flex items-center py-1.5">
-                <Image src="/brand/logo.png" alt="snap pass 스냅패스 홈" width={739} height={522} className="h-9 w-auto" />
+              <Link href="/" className="flex min-h-11 items-center">
+                <BrandLogo />
               </Link>
             </div>
           </header>
