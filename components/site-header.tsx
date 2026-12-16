@@ -41,7 +41,7 @@ export function SiteHeader({
     <header className={overlay ? "absolute inset-x-0 top-0 z-10 bg-transparent" : "border-b border-zinc-200 bg-white"}>
       <div className="mx-auto flex max-w-6xl items-center gap-x-4 px-5 py-3 md:gap-x-8 md:px-8">
         <Link href="/" className="flex min-h-11 shrink-0 items-center">
-          <BrandLogo compact />
+          <BrandLogo />
         </Link>
 
         <nav
