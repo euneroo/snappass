@@ -13,7 +13,8 @@ import type { SampleProject } from "./sample";
 // 2026-12-16: 서비스 뜻을 "손 많이 가는 디테일 보정을 맡긴다"로 (PRD v0.16). 보정 비교 칸은 원본 ↔ 보정본 + 고친 곳 표시 (CMP-07).
 
 const primary = inkButton;
-const secondary = plainButton;
+// 흰 버튼은 첫 화면의 흰 빛 위에서 묻히지 않게 옅은 테두리 (12/17 사용자 결정)
+const secondary = `${plainButton} border border-[#d0d1d2]`;
 
 // 고친 곳 (사진 안 위치 %). 사진은 scripts/make-landing-detail.mjs로 만든다
 // 신부 전신 뒷모습 (얼굴 없음): 웨딩 보정에서 손이 많이 가는 드레스와 배경 정리 (2026-12-16)
@@ -43,6 +44,11 @@ export function LandingView({ projects }: { projects: SampleProject[] }) {
             sizes="(orientation: portrait) 200vh, 100vw"
             quality={90}
             className="-z-10 object-cover object-[52%_50%] sm:object-[60%_50%]"
+          />
+          {/* 글 뒤에 흰 빛(진하게, 12/17 사용자 선택. 세로를 짧게 해 손 위에서 끝낸다. PC는 사진 속 왼쪽 창틀 기둥(약 20~29%)에서 서서히 밝아지고 오른쪽 벽 모서리(약 85%)에서 끊긴다): 사진 위에 글이 떠 보이지 않게, 창문 빛이 글 쪽으로 퍼진 것처럼. 아래쪽 손은 건드리지 않는다 (12/17 사용자 요청) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_27%_at_50%_27%,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.7)_55%,rgba(255,255,255,0)_100%)] sm:right-[15%] sm:left-[20%] sm:bg-[radial-gradient(ellipse_80%_20%_at_45%_30%,rgba(255,255,255,0.92)_0%,rgba(255,255,255,0.7)_55%,rgba(255,255,255,0)_100%)] sm:[mask-image:linear-gradient(to_right,transparent,black_13%,black_96%,transparent)]"
           />
           {/* 글과 버튼을 사진 위쪽 빈 벽에 모은다. 아래쪽 손(메모리카드)을 가리지 않게 (12/16 사용자 요청) */}
           <div className="mx-auto flex h-full max-w-6xl flex-col items-center px-5 pt-[5svh] text-center sm:pt-[12svh] md:px-8 lg:pt-[14svh]">

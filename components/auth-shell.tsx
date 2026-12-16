@@ -14,7 +14,9 @@ export function AuthShell({ children, photo = false }: { children: React.ReactNo
               src="/brand/hand-off.jpg"
               alt=""
               fill
-              sizes="50vw"
+              // 세로로 긴 칸을 가로 사진(약 2:1)으로 채워서, 사진 폭이 화면 높이의 약 2배로 그려진다.
+              // 50vw로 두면 작은 파일을 받아 크게 늘려 흐려진다 (12/17 사용자 지적)
+              sizes="200vh"
               quality={90}
               className="object-cover object-[45%_70%]"
             />
