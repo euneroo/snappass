@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // 검색 결과에 아예 나오지 않게 (2026-12-27). 과제용 시연 사이트라 실제 서비스로 알고 가입하는 일을 막는다.
+          // 페이지·사진·파일 모두에 붙는다. robots.txt로 막지는 않는다: 막으면 구글이 이 표시를 못 읽어 이미 색인된 주소가 남는다
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, noimageindex" },
         ],
       },
     ];

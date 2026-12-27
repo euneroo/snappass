@@ -19,6 +19,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "스냅패스",
   description: "웨딩 작가와 보정 편집자를 잇는 외주 플랫폼",
+  // 검색 제외 (next.config.ts의 X-Robots-Tag와 같은 뜻). 과제용 시연 사이트
+  robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false, noimageindex: true } },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
